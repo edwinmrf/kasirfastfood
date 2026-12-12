@@ -1,0 +1,243 @@
+
+/* =================================
+   TAMPILAN AUTHENTICATION CRAVE HOUSE
+================================= */
+
+/* Pengaturan dasar halaman */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #541b18;
+
+    /* Background kotak-kotak krem */
+    background-color: #fff0dc;
+    background-image:
+        linear-gradient(45deg, #f9e3c9 25%, transparent 25%),
+        linear-gradient(-45deg, #f9e3c9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f9e3c9 75%),
+        linear-gradient(-45deg, transparent 75%, #f9e3c9 75%);
+    background-size: 24px 24px;
+    background-position:
+        0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+/* Posisi utama kartu */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 35px 15px;
+}
+
+/* Kartu login dan registrasi */
+.auth-card {
+    width: 100%;
+    max-width: 344px;
+    background: #fffdfa;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid #eee3d7;
+    box-shadow: 0 5px 15px rgba(100, 50, 30, 0.08);
+}
+
+/* Aksen kotak-kotak merah di atas kartu */
+.auth-top-pattern {
+    height: 12px;
+    background-color: #b90019;
+    background-image:
+        repeating-conic-gradient(
+            #ffffff 0% 25%,
+            transparent 0% 50%
+        );
+    background-size: 12px 12px;
+}
+
+/* Isi kartu */
+.auth-content {
+    padding: 25px 24px 26px;
+}
+
+/* Logo */
+.auth-logo {
+    width: 74px;
+    height: 74px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+}
+
+/* Judul */
+.auth-title {
+    text-align: center;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 7px;
+    color: #79140f;
+}
+
+/* Deskripsi */
+.auth-description {
+    text-align: center;
+    color: #77716d;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0 auto 21px;
+}
+
+/* Form */
+.auth-form {
+    width: 100%;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #351a17;
+    margin-bottom: 6px;
+}
+
+/* Input */
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper input {
+    width: 100%;
+    height: 35px;
+    padding: 0 36px;
+    border: 1px solid #cbbdb1;
+    border-radius: 8px;
+    outline: none;
+    background: #fffdfa;
+    color: #4b3630;
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.input-wrapper input:focus {
+    border-color: #bd001b;
+    box-shadow: 0 0 0 2px rgba(189, 0, 27, 0.08);
+}
+
+.input-wrapper input::placeholder {
+    color: #8a8580;
+}
+
+/* Ikon di dalam input */
+.input-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: #57463e;
+}
+
+/* Tombol lihat password */
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #57463e;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* Tombol utama */
+.btn-auth {
+    width: 100%;
+    height: 35px;
+    border: none;
+    border-radius: 7px;
+    background: #bd001b;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1px;
+    transition: 0.2s;
+}
+
+.btn-auth:hover {
+    background: #970015;
+}
+
+/* Garis pemisah */
+.auth-divider {
+    border: none;
+    border-top: 1px solid #eee6de;
+    margin: 19px 0 13px;
+}
+
+/* Tautan bawah */
+.auth-switch {
+    text-align: center;
+    font-size: 11px;
+    color: #77716d;
+    margin: 0;
+}
+
+.auth-switch a,
+.auth-extra a {
+    color: #bd001b;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Pesan tambahan */
+.auth-extra {
+    text-align: center;
+    font-size: 10px;
+    margin-top: 14px;
+}
+
+.auth-footer {
+    font-size: 9px;
+    color: #5f5048;
+    margin-top: 17px;
+    text-align: center;
+}
+
+/* Pesan berhasil dan error */
+.alert-success {
+    background: #e9f7ec;
+    color: #246b35;
+    border: 1px solid #b9dfc0;
+    padding: 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-bottom: 13px;
+}
+
+.alert-error {
+    color: #bd001b;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* Tampilan HP */
+@media (max-width: 400px) {
+    .auth-content {
+        padding: 23px 20px;
+    }
+
+    .auth-card {
+        max-width: 100%;
+    }
+}

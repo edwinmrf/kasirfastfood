@@ -4,81 +4,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - BurgerFlow</title>
 
-    <!-- Memanggil Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Login - Crave House</title>
+
+    <!-- Menghubungkan CSS Authentication -->
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 </head>
 <body>
 
-    <!-- Container halaman login -->
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-5">
+<div class="auth-wrapper">
 
-                <div class="card shadow">
-                    <div class="card-body p-4">
+    <div class="auth-card">
 
-                        <!-- Judul halaman -->
-                        <h3 class="text-center mb-4">Login BurgerFlow</h3>
+        <div class="auth-top-pattern"></div>
 
-                        <!-- Menampilkan pesan berhasil -->
-                        @if (session('success'))
-                            <div class="alert alert-success">
-                                {{ session('success') }}
-                            </div>
-                        @endif
+        <div class="auth-content">
 
-                        <!-- Menampilkan pesan kesalahan -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                {{ $errors->first() }}
-                            </div>
-                        @endif
+            <!-- Logo Crave House -->
+            <img
+                src="{{ asset('images/cravehouse_logo.png') }}"
+                alt="Logo Crave House"
+                class="auth-logo"
+            >
 
-                        <!-- Form login -->
-                        <form action="{{ url('/login') }}" method="POST">
-                            @csrf
+            <h1 class="auth-title">Masuk ke Crave House</h1>
 
-                            <!-- Input email -->
-                            <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email"
-                                       name="email"
-                                       class="form-control"
-                                       value="{{ old('email') }}"
-                                       placeholder="Masukkan email"
-                                       required>
-                            </div>
+            <p class="auth-description">
+                Sistem manajemen pesanan internal untuk Admin
+                dan Kasir.
+            </p>
 
-                            <!-- Input password -->
-                            <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password"
-                                       name="password"
-                                       class="form-control"
-                                       placeholder="Masukkan password"
-                                       required>
-                            </div>
+            <!-- Pesan berhasil -->
+            @if (session('success'))
+                <div class="alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                            <!-- Tombol login -->
-                            <button type="submit" class="btn btn-primary w-100">
-                                Login
-                            </button>
-                        </form>
+            <!-- Form Login -->
+            <form action="{{ url('/login') }}" method="POST" class="auth-form">
+                @csrf
 
-                        <!-- Link menuju registrasi -->
-                        <p class="text-center mt-3 mb-0">
-                            Belum punya akun?
-                            <a href="{{ url('/register') }}">Daftar di sini</a>
-                        </p>
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email</label>
 
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉</span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="nama@cravehouse.id"
+                            value="{{ old('email') }}"
+                            required
+                        >
+                    </div>
+
+                    @error('email')
+                        <div class="alert-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Kata Sandi</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Masukkan kata sandi"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Tampilkan kata sandi"
+                        >◉</button>
                     </div>
                 </div>
 
+                <!-- Tombol Login -->
+                <button type="submit" class="btn-auth">
+                    ↪ &nbsp; Masuk
+                </button>
+
+            </form>
+
+            <hr class="auth-divider">
+
+            <p class="auth-switch">
+                Belum memiliki akun kasir?
+                <a href="{{ url('/register') }}">Daftar di sini</a>
+            </p>
+
+            <div class="auth-extra">
+                <a href="#" onclick="return false;">Pratinjau pesan error login</a>
             </div>
+
         </div>
     </div>
+
+    <div class="auth-footer">
+        AUTH-01 - Crave House — Good Food. Great Mood.
+    </div>
+
+</div>
+
+<!-- Fungsi untuk menampilkan dan menyembunyikan password -->
+<script>
+    function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            button.textContent = '◎';
+        } else {
+            input.type = 'password';
+            button.textContent = '◉';
+        }
+    }
+</script>
 
 </body>
 </html>
