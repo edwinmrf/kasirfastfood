@@ -1,100 +1,92 @@
-
-/* =================================
-   TAMPILAN AUTHENTICATION CRAVE HOUSE
-================================= */
-
-/* Pengaturan dasar halaman */
-* {
+.auth-page,
+.auth-page * {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
+.auth-page {
     min-height: 100vh;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #541b18;
-
-    /* Background kotak-kotak krem */
-    background-color: #fff0dc;
-    background-image:
-        linear-gradient(45deg, #f9e3c9 25%, transparent 25%),
-        linear-gradient(-45deg, #f9e3c9 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #f9e3c9 75%),
-        linear-gradient(-45deg, transparent 75%, #f9e3c9 75%);
-    background-size: 24px 24px;
-    background-position:
-        0 0, 0 12px, 12px -12px, -12px 0;
+    margin: 0;
+    color: #26211F;
+    background-color: #FEF4E0;
+    font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Posisi utama kartu */
 .auth-wrapper {
+    width: 100%;
     min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
     flex-direction: column;
-    padding: 35px 15px;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 27px 16px 21px;
+    background-color: #FEF4E0;
+    background-image: url('/assets/figma/bfb3ae5f981920af.png');
+    background-repeat: repeat;
+    background-size: 640px auto;
 }
 
-/* Kartu login dan registrasi */
 .auth-card {
     width: 100%;
-    max-width: 344px;
-    background: #fffdfa;
-    border-radius: 13px;
+    max-width: 486px;
+    flex: 0 0 auto;
     overflow: hidden;
-    border: 1px solid #eee3d7;
-    box-shadow: 0 5px 15px rgba(100, 50, 30, 0.08);
+    background: #FFFCF7;
+    border: 1px solid #E3D8C9;
+    border-radius: 9px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.14);
 }
 
-/* Aksen kotak-kotak merah di atas kartu */
 .auth-top-pattern {
+    width: 100%;
     height: 12px;
-    background-color: #b90019;
-    background-image:
-        repeating-conic-gradient(
-            #ffffff 0% 25%,
-            transparent 0% 50%
-        );
-    background-size: 12px 12px;
+    background-image: url('/assets/figma/90ca4e8922be22c8.png');
+    background-repeat: repeat-x;
+    background-size: auto 100%;
 }
 
-/* Isi kartu */
 .auth-content {
-    padding: 25px 24px 26px;
+    padding: 27px 30px 24px;
 }
 
-/* Logo */
 .auth-logo {
-    width: 74px;
-    height: 74px;
-    object-fit: contain;
     display: block;
-    margin: 0 auto 10px;
-    border-radius: 12px;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 12px;
+    object-fit: contain;
 }
 
-/* Judul */
+.auth-logo--login {
+    width: 70px;
+    height: 70px;
+    margin-bottom: 15px;
+}
+
 .auth-title {
-    text-align: center;
-    font-size: 21px;
+    margin: 0;
+    color: #69110D;
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', Arial, sans-serif;
+    font-size: 20px;
     font-weight: 700;
-    margin: 0 0 7px;
-    color: #79140f;
-}
-
-/* Deskripsi */
-.auth-description {
+    line-height: 1.2;
+    letter-spacing: -0.3px;
     text-align: center;
-    color: #77716d;
-    font-size: 11px;
-    line-height: 1.5;
-    margin: 0 auto 21px;
 }
 
-/* Form */
+.auth-description {
+    max-width: 310px;
+    margin: 5px auto 0;
+    color: #665C55;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+}
+
 .auth-form {
     width: 100%;
+    margin-top: 16px;
 }
 
 .form-group {
@@ -103,141 +95,466 @@ body {
 
 .form-group label {
     display: block;
-    font-size: 11px;
+    margin-bottom: 4px;
+    color: #26211F;
+    font-size: 10px;
     font-weight: 600;
-    color: #351a17;
-    margin-bottom: 6px;
+    line-height: 14px;
 }
 
-/* Input */
 .input-wrapper {
     position: relative;
 }
 
-.input-wrapper input {
+.auth-input {
+    display: block;
     width: 100%;
-    height: 35px;
-    padding: 0 36px;
-    border: 1px solid #cbbdb1;
+    height: 33px;
+    padding: 0 11px;
+    color: #26211F;
+    background: #FFFCF7;
+    border: 1px solid #B9AEA4;
     border-radius: 8px;
-    outline: none;
-    background: #fffdfa;
-    color: #4b3630;
-    font-size: 11px;
-    transition: 0.2s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    font: inherit;
+    font-size: 10px;
+    line-height: normal;
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
 }
 
-.input-wrapper input:focus {
-    border-color: #bd001b;
-    box-shadow: 0 0 0 2px rgba(189, 0, 27, 0.08);
+.auth-input--toggle {
+    padding-right: 40px;
 }
 
-.input-wrapper input::placeholder {
-    color: #8a8580;
+.auth-input:focus {
+    outline: 2px solid rgba(181, 11, 26, 0.18);
+    outline-offset: 1px;
+    border-color: #B50B1A;
 }
 
-/* Ikon di dalam input */
-.input-icon {
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px;
-    color: #57463e;
+.auth-input::placeholder {
+    color: #665C55;
+    opacity: 1;
 }
 
-/* Tombol lihat password */
 .toggle-password {
     position: absolute;
-    right: 10px;
     top: 50%;
-    transform: translateY(-50%);
-    border: none;
+    right: 7px;
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #665C55;
     background: transparent;
-    color: #57463e;
+    border: 0;
+    border-radius: 6px;
     cursor: pointer;
-    font-size: 13px;
+    transform: translateY(-50%);
 }
 
-/* Tombol utama */
+.toggle-password:hover {
+    background: #FAF0DC;
+}
+
+.toggle-password img {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
 .btn-auth {
+    display: flex;
     width: 100%;
-    height: 35px;
-    border: none;
+    min-height: 33px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px;
+    color: #FFFFFF;
+    background: #B50B1A;
+    border: 0;
     border-radius: 7px;
-    background: #bd001b;
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
-    margin-top: 1px;
-    transition: 0.2s;
+    transition: background-color 120ms ease-out;
 }
 
 .btn-auth:hover {
-    background: #970015;
+    background: #950A16;
 }
 
-/* Garis pemisah */
+.btn-auth:focus-visible,
+.toggle-password:focus-visible,
+.auth-status-tabs button:focus-visible,
+.auth-switch a:focus-visible,
+.auth-extra a:focus-visible {
+    outline: 2px solid #69110D;
+    outline-offset: 3px;
+}
+
+.btn-auth svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.2;
+}
+
 .auth-divider {
-    border: none;
-    border-top: 1px solid #eee6de;
-    margin: 19px 0 13px;
+    height: 0;
+    margin: 19px 0 12px;
+    border: 0;
+    border-top: 1px solid #E3D8C9;
 }
 
-/* Tautan bawah */
 .auth-switch {
-    text-align: center;
-    font-size: 11px;
-    color: #77716d;
     margin: 0;
+    color: #665C55;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
 }
 
 .auth-switch a,
 .auth-extra a {
-    color: #bd001b;
+    color: #B50B1A;
     font-weight: 600;
     text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
-/* Pesan tambahan */
 .auth-extra {
+    margin-top: 12px;
+    font-size: 9px;
+    line-height: 1.5;
     text-align: center;
-    font-size: 10px;
-    margin-top: 14px;
 }
 
 .auth-footer {
+    color: #665C55;
     font-size: 9px;
-    color: #5f5048;
-    margin-top: 17px;
+    line-height: 14px;
     text-align: center;
 }
 
-/* Pesan berhasil dan error */
 .alert-success {
-    background: #e9f7ec;
-    color: #246b35;
-    border: 1px solid #b9dfc0;
-    padding: 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    margin-bottom: 13px;
+    margin-top: 14px;
+    padding: 9px 11px;
+    color: #166534;
+    background: #DCFCE7;
+    border: 1px solid #BBF7D0;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.45;
 }
 
 .alert-error {
-    color: #bd001b;
-    font-size: 10px;
-    margin-top: 5px;
+    margin: 5px 0 0;
+    color: #B42318;
+    font-size: 9px;
+    line-height: 1.4;
 }
 
-/* Tampilan HP */
-@media (max-width: 400px) {
-    .auth-content {
-        padding: 23px 20px;
+.auth-content--login {
+    padding-top: 29px;
+    padding-bottom: 32px;
+}
+
+.auth-content--login .auth-description {
+    max-width: 260px;
+    margin-top: 3px;
+}
+
+.auth-form--login {
+    margin-top: 20px;
+}
+
+.auth-content--login .form-group {
+    margin-bottom: 16px;
+}
+
+.auth-content--login .form-group label {
+    margin-bottom: 2px;
+    line-height: 12px;
+}
+
+.auth-content--login .auth-divider {
+    margin-bottom: 17px;
+}
+
+.auth-content--login .auth-extra {
+    line-height: 1.2;
+}
+
+.auth-content--register {
+    padding-top: 25px;
+}
+
+.auth-content--register .auth-logo {
+    margin-bottom: 15px;
+}
+
+.auth-content--register .auth-description {
+    max-width: 300px;
+    margin-top: 3px;
+    line-height: 1.2;
+}
+
+.auth-form--register {
+    margin-top: 22px;
+}
+
+.auth-content--register .form-group {
+    margin-bottom: 16px;
+}
+
+.auth-content--register .form-group label {
+    line-height: 10px;
+}
+
+.auth-form--register .form-group:last-of-type {
+    margin-bottom: 14px;
+}
+
+.auth-content--register .auth-divider {
+    margin: 16px 0;
+}
+
+.auth-content--register .auth-switch {
+    line-height: 10px;
+}
+
+.auth-content--status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 30px 24px;
+    text-align: center;
+}
+
+.auth-content--status .auth-logo {
+    margin-bottom: 16px;
+}
+
+.auth-status-tabs {
+    display: inline-flex;
+    width: 268px;
+    max-width: 100%;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: #FAF0DC;
+    border: 1px solid #E3D8C9;
+    border-radius: 8px;
+}
+
+.auth-status-tabs button {
+    flex: 1;
+    min-height: 27px;
+    padding: 0 6px;
+    color: #665C55;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-status-tabs button.is-active {
+    color: #69110D;
+    background: #FFFCF7;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.auth-status-panel {
+    width: 100%;
+    max-width: 360px;
+    margin-top: 11px;
+}
+
+.auth-status-panel[hidden] {
+    display: none;
+}
+
+.auth-status-badge {
+    display: inline-flex;
+    min-height: 18px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 2px 22px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.auth-status-badge img {
+    width: 10px;
+    height: 10px;
+}
+
+.auth-status-badge--pending {
+    color: #854D0E;
+    background: #FEF3C7;
+}
+
+.auth-status-badge--inactive {
+    color: #B42318;
+    background: #FFEDEA;
+}
+
+.auth-status-panel .auth-title {
+    margin-top: 16px;
+    font-size: 18px;
+    letter-spacing: -0.2px;
+}
+
+.auth-status-description {
+    margin: 7px auto 0;
+    color: #665C55;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.auth-status-description strong {
+    color: #26211F;
+    font-weight: 700;
+}
+
+.auth-status-action {
+    margin-top: 25px;
+}
+
+@media (max-width: 520px) {
+    .auth-wrapper {
+        gap: 14px;
+        padding: 24px 16px;
     }
 
-    .auth-card {
-        max-width: 100%;
+    .auth-content,
+    .auth-content--login,
+    .auth-content--register,
+    .auth-content--status {
+        padding-right: 22px;
+        padding-left: 22px;
+    }
+
+    .auth-content--login {
+        padding-top: 24px;
+    }
+
+    .auth-content--register,
+    .auth-content--status {
+        padding-top: 24px;
+    }
+
+    .auth-status-tabs button {
+        padding: 0 9px;
+        font-size: 8px;
+    }
+
+    .auth-status-panel .auth-title {
+        font-size: 17px;
+    }
+}
+
+@media (max-height: 640px) {
+    .auth-wrapper {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-input,
+    .btn-auth {
+        transition: none;
+    }
+}
+
+.auth-card--login .auth-title,
+.auth-card--register .auth-title {
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.auth-card--login .auth-description,
+.auth-card--register .auth-description {
+    font-size: 15.5px;
+    line-height: 1.5;
+}
+
+.auth-card--login .form-group label,
+.auth-card--register .form-group label {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.auth-card--login .auth-input,
+.auth-card--register .auth-input {
+    font-size: 14.5px;
+}
+
+.auth-card--login .btn-auth,
+.auth-card--register .btn-auth {
+    font-size: 15.5px;
+    line-height: 1.5;
+}
+
+.auth-card--login .auth-switch,
+.auth-card--register .auth-switch {
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.auth-card--login .auth-extra {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.auth-card--login .alert-success,
+.auth-card--register .alert-success {
+    font-size: 14.5px;
+}
+
+.auth-card--login .alert-error,
+.auth-card--register .alert-error {
+    font-size: 13px;
+}
+
+.auth-card--login ~ .auth-footer,
+.auth-card--register ~ .auth-footer {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+    .auth-card--login .auth-title,
+    .auth-card--register .auth-title {
+        font-size: 32.8px;
+    }
+
+    .auth-card--login .auth-description,
+    .auth-card--register .auth-description {
+        font-size: 16.4px;
+    }
+
+    .auth-card--login .btn-auth,
+    .auth-card--register .btn-auth {
+        font-size: 16.4px;
     }
 }

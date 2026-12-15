@@ -1,97 +1,127 @@
-@extends('layouts.centered')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Akun — Crave House</title>
 
-@section('title', 'Status Akun — Crave House')
+    @fonts
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <script>window.CRAVE_SERVER_STATE = {{ Illuminate\Support\Js::from($craveServerState ?? []) }};</script>
+</head>
+<body class="auth-page">
+<div class="auth-wrapper">
+    <main class="auth-card auth-card--status">
+        <div class="auth-top-pattern" aria-hidden="true"></div>
 
-@section('content')
-<div class="w-full max-w-[760px] flex flex-col items-center gap-6">
-    <main class="w-full bg-[#FFFCF7] border border-[#E3D8C9] rounded-[12px] overflow-hidden shadow-[0_5px_10px_rgba(0,0,0,0.22)]">
-        <div class="h-[18.75px] w-full ch-checkered-strip border-b border-[#E3D8C9]"></div>
+        <div class="auth-content auth-content--status">
+            <img
+                src="{{ asset('images/cravehouse_logo.png') }}"
+                alt="Logo Crave House"
+                class="auth-logo auth-logo--compact"
+            >
 
-        <div class="px-5 py-8 sm:px-12 sm:py-10 flex flex-col items-center gap-6 text-center">
-            <img src="{{ asset('assets/figma/9bbdd829c9f0c583.png') }}"
-                 alt="Crave House — Good Food. Great Mood."
-                 class="w-[93.75px] h-[93.75px] rounded-[12px] object-cover shadow-[0_1.17px_2.34px_rgba(0,0,0,0.05)]">
-
-            <div class="bg-[#FAF0DC] border border-[#E3D8C9] rounded-[12px] p-1.5 inline-flex items-center gap-2">
-                <button id="tab-pending" type="button"
-                        class="px-5 h-[42px] rounded-[10px] font-semibold text-[14px] tracking-[0.29px] transition-all cursor-pointer">
-                    Menunggu Persetujuan
-                </button>
-                <button id="tab-inactive" type="button"
-                        class="px-5 h-[42px] rounded-[10px] font-semibold text-[14px] tracking-[0.29px] transition-all cursor-pointer">
-                    Nonaktif
-                </button>
+            <div class="auth-status-tabs" role="tablist" aria-label="Status akun">
+                <button
+                    id="tab-pending"
+                    type="button"
+                    role="tab"
+                    aria-controls="panel-pending"
+                    aria-selected="true"
+                >Menunggu Persetujuan</button>
+                <button
+                    id="tab-inactive"
+                    type="button"
+                    role="tab"
+                    aria-controls="panel-inactive"
+                    aria-selected="false"
+                    tabindex="-1"
+                >Nonaktif</button>
             </div>
 
-            <section id="panel-pending" class="space-y-3.5 max-w-[460px]">
-                <x-badge variant="warning">
-                    <img src="{{ asset('assets/figma/1e2e414c5f0b61f6.svg') }}" alt="" class="w-4 h-4">
+            <section id="panel-pending" class="auth-status-panel" role="tabpanel" aria-labelledby="tab-pending">
+                <div class="auth-status-badge auth-status-badge--pending">
+                    <img src="{{ asset('assets/figma/1e2e414c5f0b61f6.svg') }}" alt="">
                     <span>Menunggu Persetujuan</span>
-                </x-badge>
-                <h1 class="font-display font-bold text-[26px] sm:text-[28px] leading-[1.25] tracking-[-0.18px] text-[#69110D]">
-                    Akun Anda Belum Disetujui
-                </h1>
-                <p class="text-[16.4px] leading-[23.4px] text-[#665C55]">
-                    Pendaftaran akun kasir untuk <strong id="status-email-pending" class="text-[#26211F]">raka@cravehouse.id</strong> telah kami terima. Silakan hubungi Admin restoran untuk mengaktifkan akses kasir Anda sebelum masuk.
+                </div>
+                <h1 class="auth-title">Akun Anda Belum Disetujui</h1>
+                <p class="auth-status-description">
+                    Pendaftaran akun kasir <strong id="status-email-pending">Anda</strong> telah kami terima.
+                    Silakan hubungi Admin restoran untuk mengaktifkan akses kasir Anda sebelum masuk.
                 </p>
             </section>
 
-            <section id="panel-inactive" class="hidden space-y-3.5 max-w-[460px]">
-                <x-badge variant="error">
-                    <img src="{{ asset('assets/figma/c0df3d122e368dcf.svg') }}" alt="" class="w-4 h-4">
+            <section id="panel-inactive" class="auth-status-panel" role="tabpanel" aria-labelledby="tab-inactive" hidden>
+                <div class="auth-status-badge auth-status-badge--inactive">
+                    <img src="{{ asset('assets/figma/c0df3d122e368dcf.svg') }}" alt="">
                     <span>Akun Nonaktif</span>
-                </x-badge>
-                <h1 class="font-display font-bold text-[26px] sm:text-[28px] leading-[1.25] tracking-[-0.18px] text-[#69110D]">
-                    Akun Anda Sedang Dinonaktifkan
-                </h1>
-                <p class="text-[16.4px] leading-[23.4px] text-[#665C55]">
-                    Akses kasir untuk <strong id="status-email-inactive" class="text-[#26211F]">dina@cravehouse.id</strong> sedang dinonaktifkan oleh Admin restoran. Hubungi Admin bila Anda membutuhkan akses kembali.
+                </div>
+                <h1 class="auth-title">Akun Anda Sedang Dinonaktifkan</h1>
+                <p class="auth-status-description">
+                    Akses kasir untuk <strong id="status-email-inactive">Anda</strong> sedang dinonaktifkan oleh
+                    Admin restoran. Hubungi Admin bila Anda membutuhkan akses kembali.
                 </p>
             </section>
 
-            <a href="{{ route('login') }}" class="ch-btn-primary w-full h-[51.5px] flex items-center justify-center gap-2.5 text-[16.4px]">
-                <img src="{{ asset('assets/figma/55cecced07fac108.svg') }}" alt="" class="w-[21px] h-[21px]">
+            <a href="{{ route('login') }}" class="btn-auth auth-status-action">
+                <svg aria-hidden="true" viewBox="0 0 16 16">
+                    <path d="M10.5 3.5 6 8l4.5 4.5M6.5 8h7" />
+                </svg>
                 <span>Kembali ke Login</span>
             </a>
         </div>
     </main>
 
-    <p class="font-semibold text-[14px] tracking-[0.29px] text-[#665C55] text-center">
-        Crave House — Good Food. Great Mood.
-    </p>
+    <footer class="auth-footer">Crave House — Good Food. Great Mood.</footer>
 </div>
-@endsection
 
-@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const state = window.CraveStore.load();
-    const params = new URLSearchParams(window.location.search);
-    const initialTab = params.get('tab') === 'inactive' ? 'inactive' : 'pending';
+    const email = typeof state.lastStatusEmail === 'string' ? state.lastStatusEmail : '';
+    const emailPending = document.getElementById('status-email-pending');
+    const emailInactive = document.getElementById('status-email-inactive');
 
-    const email = state.lastStatusEmail || 'raka@cravehouse.id';
-    document.getElementById('status-email-pending').textContent = email;
-    document.getElementById('status-email-inactive').textContent = email;
+    if (email) {
+        emailPending.textContent = email;
+        emailInactive.textContent = email;
+    }
 
     const tabPending = document.getElementById('tab-pending');
     const tabInactive = document.getElementById('tab-inactive');
     const panelPending = document.getElementById('panel-pending');
     const panelInactive = document.getElementById('panel-inactive');
+    const params = new URLSearchParams(window.location.search);
 
     function setTab(tab) {
         const isPending = tab === 'pending';
-        panelPending.classList.toggle('hidden', !isPending);
-        panelInactive.classList.toggle('hidden', isPending);
-
-        tabPending.className = 'px-5 h-[42px] rounded-[10px] font-semibold text-[14px] tracking-[0.29px] transition-all cursor-pointer ' +
-            (isPending ? 'bg-[#FFFCF7] text-[#69110D] shadow-[0_1.17px_1.17px_rgba(0,0,0,0.05)]' : 'text-[#665C55] hover:text-[#26211F]');
-        tabInactive.className = 'px-5 h-[42px] rounded-[10px] font-semibold text-[14px] tracking-[0.29px] transition-all cursor-pointer ' +
-            (!isPending ? 'bg-[#FFFCF7] text-[#69110D] shadow-[0_1.17px_1.17px_rgba(0,0,0,0.05)]' : 'text-[#665C55] hover:text-[#26211F]');
+        panelPending.hidden = !isPending;
+        panelInactive.hidden = isPending;
+        tabPending.setAttribute('aria-selected', String(isPending));
+        tabInactive.setAttribute('aria-selected', String(!isPending));
+        tabPending.tabIndex = isPending ? 0 : -1;
+        tabInactive.tabIndex = isPending ? -1 : 0;
+        tabPending.classList.toggle('is-active', isPending);
+        tabInactive.classList.toggle('is-active', !isPending);
     }
 
     tabPending.addEventListener('click', () => setTab('pending'));
     tabInactive.addEventListener('click', () => setTab('inactive'));
-    setTab(initialTab);
+    [tabPending, tabInactive].forEach((tab) => {
+        tab.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+                return;
+            }
+
+            event.preventDefault();
+            const nextTab = tab === tabPending ? tabInactive : tabPending;
+            setTab(nextTab === tabPending ? 'pending' : 'inactive');
+            nextTab.focus();
+        });
+    });
+    setTab(params.get('tab') === 'inactive' ? 'inactive' : 'pending');
 });
 </script>
-@endpush
+</body>
+</html>

@@ -7,24 +7,23 @@
 
     <title>Login - Crave House</title>
 
-    <!-- Menghubungkan CSS Authentication -->
+    @fonts
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 </head>
-<body>
+<body class="auth-page">
 
 <div class="auth-wrapper">
 
-    <div class="auth-card">
+    <main class="auth-card auth-card--login">
 
         <div class="auth-top-pattern"></div>
 
-        <div class="auth-content">
+        <div class="auth-content auth-content--login">
 
-            <!-- Logo Crave House -->
             <img
                 src="{{ asset('images/cravehouse_logo.png') }}"
                 alt="Logo Crave House"
-                class="auth-logo"
+                class="auth-logo auth-logo--login"
             >
 
             <h1 class="auth-title">Masuk ke Crave House</h1>
@@ -42,20 +41,18 @@
             @endif
 
             <!-- Form Login -->
-            <form action="{{ url('/login') }}" method="POST" class="auth-form">
+            <form action="{{ url('/login') }}" method="POST" class="auth-form auth-form--login">
                 @csrf
 
-                <!-- Email -->
                 <div class="form-group">
                     <label for="email">Email</label>
 
                     <div class="input-wrapper">
-                        <span class="input-icon">✉</span>
-
                         <input
                             type="email"
                             id="email"
                             name="email"
+                            class="auth-input"
                             placeholder="nama@cravehouse.id"
                             value="{{ old('email') }}"
                             required
@@ -67,17 +64,15 @@
                     @enderror
                 </div>
 
-                <!-- Password -->
                 <div class="form-group">
                     <label for="password">Kata Sandi</label>
 
                     <div class="input-wrapper">
-                        <span class="input-icon">♙</span>
-
                         <input
                             type="password"
                             id="password"
                             name="password"
+                            class="auth-input auth-input--toggle"
                             placeholder="Masukkan kata sandi"
                             required
                         >
@@ -86,14 +81,20 @@
                             type="button"
                             class="toggle-password"
                             onclick="togglePassword('password', this)"
+                            data-show-label="Tampilkan kata sandi"
+                            data-hide-label="Sembunyikan kata sandi"
                             aria-label="Tampilkan kata sandi"
-                        >◉</button>
+                        >
+                            <img src="{{ asset('assets/figma/b854ad3c2471d1e7.svg') }}" alt="">
+                        </button>
                     </div>
                 </div>
 
-                <!-- Tombol Login -->
                 <button type="submit" class="btn-auth">
-                    ↪ &nbsp; Masuk
+                    <svg aria-hidden="true" viewBox="0 0 16 16">
+                        <path d="M9.5 3.5h3v9h-3M2 8h7.5M6.5 5l3 3-3 3" />
+                    </svg>
+                    <span>Masuk</span>
                 </button>
 
             </form>
@@ -110,26 +111,19 @@
             </div>
 
         </div>
-    </div>
+    </main>
 
-    <div class="auth-footer">
-        AUTH-01 - Crave House — Good Food. Great Mood.
-    </div>
+    <footer class="auth-footer">Crave House — Good Food. Great Mood.</footer>
 
 </div>
 
-<!-- Fungsi untuk menampilkan dan menyembunyikan password -->
 <script>
     function togglePassword(inputId, button) {
         const input = document.getElementById(inputId);
-
-        if (input.type === 'password') {
-            input.type = 'text';
-            button.textContent = '◎';
-        } else {
-            input.type = 'password';
-            button.textContent = '◉';
-        }
+        const isVisible = input.type === 'password';
+        input.type = isVisible ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(isVisible));
+        button.setAttribute('aria-label', isVisible ? button.dataset.hideLabel : button.dataset.showLabel);
     }
 </script>
 

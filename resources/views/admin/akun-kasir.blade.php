@@ -98,6 +98,7 @@
                                         data-name="{{ $cashier->name }}"
                                         data-email="{{ $cashier->email }}"
                                         data-status="{{ $cashier->status }}"
+                                        data-order-count="{{ $cashier->orders_count }}"
                                         class="rounded-[9px] border border-[#E3D8C9] bg-[#FFFCF7] px-3 py-2 text-[13px] font-semibold hover:bg-[#FAF0DC]">
                                     Detail
                                 </button>
@@ -289,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     statusBadgeHtml(status);
 
                 document.getElementById('detail-akun-tx').textContent =
-                    '0 Transaksi';
+                    `${button.dataset.orderCount || 0} Transaksi`;
 
                 document.getElementById('detail-akun-edit-link').href =
                     `{{ route('admin.akun.form') }}?id=${encodeURIComponent(id)}`;

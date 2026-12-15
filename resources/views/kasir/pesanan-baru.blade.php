@@ -3,6 +3,15 @@
 @section('title', 'Pesanan Baru — Crave House')
 
 @section('content')
+@if (session('error') || $errors->any())
+    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        {{ session('error') }}
+        @foreach ($errors->all() as $error)
+            <p>{{ $error }}</p>
+        @endforeach
+    </div>
+@endif
+
 <div class="grid grid-cols-1 xl:grid-cols-[1fr_390px] gap-6 items-start">
     {{-- Left: Menu Selection --}}
     <div class="space-y-5 min-w-0">
@@ -78,11 +87,11 @@
                     <span id="cart-total" class="font-display font-bold text-[23px] text-[#69110D]">Rp70.000</span>
                 </div>
 
-                <a id="proceed-payment-btn" href="{{ route('kasir.pembayaran') }}"
+                <button id="proceed-payment-btn" type="button"
                    class="ch-btn-primary w-full h-[50px] inline-flex items-center justify-center gap-2 text-[15.5px]">
                     <span>Lanjut Pembayaran</span>
                     <img src="{{ asset('assets/figma/24bb93228b34b527.svg') }}" alt="" class="w-[18px] h-[18px]">
-                </a>
+                </button>
                 <p id="empty-cart-hint" class="hidden text-center text-[13px] text-[#B42318] font-medium">
                     Pilih minimal satu menu terlebih dahulu untuk melanjutkan pembayaran.
                 </p>
@@ -90,6 +99,13 @@
         </div>
     </aside>
 </div>
+<form id="checkout-preview-form" method="POST" action="{{ route('kasir.pembayaran.preview') }}" class="hidden">
+    @csrf
+    <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
+    <input id="checkout-order-type" type="hidden" name="order_type">
+    <input id="checkout-customer-name" type="hidden" name="customer_name">
+    <div id="checkout-items"></div>
+</form>
 @endsection
 
 @push('modals')
@@ -152,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const customerInput = document.getElementById('cart-customer-name');
     const proceedBtn = document.getElementById('proceed-payment-btn');
     const emptyHint = document.getElementById('empty-cart-hint');
+    const checkoutForm = document.getElementById('checkout-preview-form');
 
     function renderCategoryPills(state) {
         const pills = [{ id: 'all', name: 'Semua Menu' }, ...state.categories];
@@ -387,6 +404,41 @@ document.addEventListener('DOMContentLoaded', () => {
         store.save(state);
         store.closeModal('clear-cart-modal');
         renderAll();
+    });
+
+    proceedBtn.addEventListener('click', () => {
+        const state = store.load();
+        if (state.cart.items.length === 0) {
+            emptyHint.classList.remove('hidden');
+            return;
+        }
+
+        document.getElementById('checkout-order-type').value =
+            state.cart.orderType === 'Take Away' ? 'take_away' : 'dine_in';
+        document.getElementById('checkout-customer-name').value =
+            state.cart.customerName || '';
+
+        const itemsContainer = document.getElementById('checkout-items');
+        itemsContainer.replaceChildren();
+
+        state.cart.items.forEach((item, index) => {
+            const fields = {
+                menu_id: item.menuId,
+                quantity: item.qty,
+                expected_price: item.price,
+                note: item.note || '',
+            };
+
+            Object.entries(fields).forEach(([name, value]) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = `items[${index}][${name}]`;
+                input.value = String(value);
+                itemsContainer.appendChild(input);
+            });
+        });
+
+        checkoutForm.submit();
     });
 
     renderAll();

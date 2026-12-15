@@ -11,12 +11,15 @@ export default defineConfig({
             fonts: [
                 bunny('Bricolage Grotesque', {
                     weights: [400, 600, 700],
+                    optimizedFallbacks: false,
                 }),
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700],
+                    optimizedFallbacks: false,
                 }),
                 bunny('JetBrains Mono', {
                     weights: [400, 500, 700],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),

@@ -25,10 +25,7 @@
 
 
     {{-- EMPAT KARTU STATISTIK --}}
-    <div
-        class="grid grid-cols-4 gap-5 mb-7"
-        style="grid-template-columns: repeat(4, minmax(0, 1fr));"
-    >
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
 
         {{-- TOTAL MENU --}}
         <div class="ch-card flex flex-col justify-center"
@@ -48,12 +45,12 @@
 
             <h2 class="font-bold text-[#69110D] mt-2"
                 style="font-size: 21px; line-height: 1.2;">
-                12
+                {{ $menuCount }}
             </h2>
 
             <p class="text-[#665C55] mt-1"
                style="font-size: 11px;">
-                10 tersedia, 2 habis
+                {{ $availableMenuCount }} tersedia, {{ $menuCount - $availableMenuCount }} habis
             </p>
         </div>
 
@@ -76,12 +73,12 @@
 
             <h2 class="font-bold text-green-700 mt-2"
                 style="font-size: 21px; line-height: 1.2;">
-                4
+                {{ $activeCashierCount }}
             </h2>
 
             <p class="text-[#665C55] mt-1"
                style="font-size: 11px;">
-                1 menunggu persetujuan
+                {{ $pendingCashierCount }} menunggu persetujuan
             </p>
         </div>
 
@@ -104,12 +101,12 @@
 
             <h2 class="font-bold text-[#69110D] mt-2"
                 style="font-size: 21px; line-height: 1.2;">
-                24
+                {{ $todayOrderCount }}
             </h2>
 
             <p class="text-[#665C55] mt-1"
                style="font-size: 11px;">
-                11/12/2026
+                {{ now()->format('d/m/Y') }}
             </p>
         </div>
 
@@ -132,7 +129,7 @@
 
             <h2 class="font-bold text-[#69110D] mt-2"
                 style="font-size: 21px; line-height: 1.2;">
-                Rp1.450.000
+                Rp{{ number_format($todaySales, 0, ',', '.') }}
             </h2>
 
             <p class="text-[#665C55] mt-1"
@@ -182,87 +179,30 @@
                     </thead>
 
                     <tbody class="divide-y divide-[#E3D8C9] text-sm">
-
-                        <tr class="hover:bg-[#FCF6EA]">
-
-                            <td class="px-5 py-4 font-semibold text-[#69110D]">
-                                CH-000001
-                            </td>
-
-                            <td class="px-5 py-4 text-[#665C55] whitespace-nowrap">
-                                11/12/2026 12:30
-                            </td>
-
-                            <td class="px-5 py-4">Raka</td>
-
-                            <td class="px-5 py-4">Dine In</td>
-
-                            <td class="px-5 py-4">
-                                <span class="inline-block rounded-full bg-[#DCFCE7] text-green-800 px-3 py-1 text-xs font-semibold">
-                                    QR Tunai
-                                </span>
-                            </td>
-
-                            <td class="px-5 py-4 text-right font-semibold whitespace-nowrap">
-                                Rp70.000
-                            </td>
-
-                        </tr>
-
-
-                        <tr class="hover:bg-[#FCF6EA]">
-
-                            <td class="px-5 py-4 font-semibold text-[#69110D]">
-                                CH-000002
-                            </td>
-
-                            <td class="px-5 py-4 text-[#665C55] whitespace-nowrap">
-                                11/12/2026 12:48
-                            </td>
-
-                            <td class="px-5 py-4">Nadia</td>
-
-                            <td class="px-5 py-4">Take Away</td>
-
-                            <td class="px-5 py-4">
-                                <span class="inline-block rounded-full bg-[#FEF3C7] text-[#854D0E] px-3 py-1 text-xs font-semibold">
-                                    Non-tunai
-                                </span>
-                            </td>
-
-                            <td class="px-5 py-4 text-right font-semibold whitespace-nowrap">
-                                Rp45.000
-                            </td>
-
-                        </tr>
-
-
-                        <tr class="hover:bg-[#FCF6EA]">
-
-                            <td class="px-5 py-4 font-semibold text-[#69110D]">
-                                CH-000003
-                            </td>
-
-                            <td class="px-5 py-4 text-[#665C55] whitespace-nowrap">
-                                11/12/2026 13:15
-                            </td>
-
-                            <td class="px-5 py-4">Raka</td>
-
-                            <td class="px-5 py-4">Dine In</td>
-
-                            <td class="px-5 py-4">
-                                <span class="inline-block rounded-full bg-[#DCFCE7] text-green-800 px-3 py-1 text-xs font-semibold">
-                                    QR Tunai
-                                </span>
-                            </td>
-
-                            <td class="px-5 py-4 text-right font-semibold whitespace-nowrap">
-                                Rp58.000
-                            </td>
-
-                        </tr>
-
+                        @forelse ($recentOrders as $order)
+                            <tr class="hover:bg-[#FCF6EA]">
+                                <td class="px-5 py-4 font-semibold text-[#69110D]">
+                                    <a href="{{ route('transaksi.detail', ['order' => $order->order_code]) }}" class="hover:underline">
+                                        {{ $order->order_code }}
+                                    </a>
+                                </td>
+                                <td class="px-5 py-4 text-[#665C55] whitespace-nowrap">{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                                <td class="px-5 py-4">{{ $order->cashier->name }}</td>
+                                <td class="px-5 py-4">{{ $order->order_type === 'dine_in' ? 'Dine In' : 'Take Away' }}</td>
+                                <td class="px-5 py-4">
+                                    <span class="inline-block rounded-full {{ $order->payment_method === 'cash' ? 'bg-[#DCFCE7] text-green-800' : 'bg-[#FEF3C7] text-[#854D0E]' }} px-3 py-1 text-xs font-semibold">
+                                        {{ $order->payment_method === 'cash' ? 'Tunai' : 'Non-tunai' }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4 text-right font-semibold whitespace-nowrap">
+                                    Rp{{ number_format($order->total_price, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-5 py-10 text-center text-[#665C55]">Belum ada transaksi.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
 
                 </table>

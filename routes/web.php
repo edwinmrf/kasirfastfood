@@ -1,7 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AkunKasirController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Cashier\DashboardController as CashierDashboardController;
+use App\Http\Controllers\Cashier\OrderController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 // =====================================================
@@ -66,23 +72,30 @@ Route::middleware(['auth'])->group(function () {
         ->group(function () {
 
             // Dashboard Admin
-            Route::get('/dashboard', function () {
-                return view('admin.dashboard');
-            })->name('dashboard');
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                ->name('dashboard');
 
             // Kelola Kategori
-            Route::get('/kategori', function () {
-                return view('admin.kategori');
-            })->name('kategori');
+            Route::get('/kategori', [CategoryController::class, 'index'])
+                ->name('kategori');
+            Route::post('/kategori', [CategoryController::class, 'store'])
+                ->name('kategori.store');
+            Route::patch('/kategori/{category}', [CategoryController::class, 'update'])
+                ->name('kategori.update');
+            Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])
+                ->name('kategori.destroy');
 
             // Kelola Menu
-            Route::get('/menu', function () {
-                return view('admin.menu');
-            })->name('menu');
-
-            Route::get('/menu/form', function () {
-                return view('admin.menu-form');
-            })->name('menu.form');
+            Route::get('/menu', [MenuController::class, 'index'])
+                ->name('menu');
+            Route::get('/menu/form', [MenuController::class, 'create'])
+                ->name('menu.form');
+            Route::post('/menu', [MenuController::class, 'store'])
+                ->name('menu.store');
+            Route::patch('/menu/{menu}', [MenuController::class, 'update'])
+                ->name('menu.update');
+            Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])
+                ->name('menu.destroy');
 
             // =============================================
             // KELOLA AKUN KASIR
@@ -93,9 +106,12 @@ Route::middleware(['auth'])->group(function () {
                 ->name('akun');
 
             // Halaman tambah / ubah akun kasir
-            Route::get('/akun-kasir/form', function () {
-                return view('admin.akun-form');
-            })->name('akun.form');
+            Route::get('/akun-kasir/form', [AkunKasirController::class, 'form'])
+                ->name('akun.form');
+            Route::post('/akun-kasir', [AkunKasirController::class, 'store'])
+                ->name('akun.store');
+            Route::patch('/akun-kasir/{user}', [AkunKasirController::class, 'update'])
+                ->name('akun.update');
 
             // Menyetujui pendaftaran akun kasir
             Route::patch(
@@ -116,9 +132,8 @@ Route::middleware(['auth'])->group(function () {
             )->name('akun.destroy');
 
             // Riwayat Transaksi Admin
-            Route::get('/riwayat', function () {
-                return view('admin.riwayat');
-            })->name('riwayat');
+            Route::get('/riwayat', [TransactionController::class, 'adminIndex'])
+                ->name('riwayat');
 
         });
 
@@ -132,24 +147,24 @@ Route::middleware(['auth'])->group(function () {
         ->group(function () {
 
             // Dashboard Kasir
-            Route::get('/dashboard', function () {
-                return view('kasir.dashboard');
-            })->name('dashboard');
+            Route::get('/dashboard', [CashierDashboardController::class, 'index'])
+                ->name('dashboard');
 
             // Pesanan Baru
-            Route::get('/pesanan-baru', function () {
-                return view('kasir.pesanan-baru');
-            })->name('pesanan');
+            Route::get('/pesanan-baru', [OrderController::class, 'index'])
+                ->name('pesanan');
 
             // Pembayaran
-            Route::get('/pembayaran', function () {
-                return view('kasir.pembayaran');
-            })->name('pembayaran');
+            Route::get('/pembayaran', [OrderController::class, 'payment'])
+                ->name('pembayaran');
+            Route::post('/pembayaran/preview', [OrderController::class, 'preview'])
+                ->name('pembayaran.preview');
+            Route::post('/pembayaran', [OrderController::class, 'store'])
+                ->name('pembayaran.store');
 
             // Riwayat Kasir
-            Route::get('/riwayat', function () {
-                return view('kasir.riwayat');
-            })->name('riwayat');
+            Route::get('/riwayat', [TransactionController::class, 'cashierIndex'])
+                ->name('riwayat');
 
         });
 
@@ -157,17 +172,10 @@ Route::middleware(['auth'])->group(function () {
     // DETAIL TRANSAKSI DAN STRUK
     // =================================================
 
-    Route::get('/transaksi/{code?}', function (?string $code = 'CH-000001') {
-        return view('shared.detail-transaksi', [
-            'transactionCode' => $code ?: 'CH-000001',
-        ]);
-    })->name('transaksi.detail');
-
-    Route::get('/struk/{code?}', function (?string $code = 'CH-000001') {
-        return view('shared.struk', [
-            'transactionCode' => $code ?: 'CH-000001',
-        ]);
-    })->name('struk.show');
+    Route::get('/transaksi/{order:order_code}', [TransactionController::class, 'show'])
+        ->name('transaksi.detail');
+    Route::get('/struk/{order:order_code}', [TransactionController::class, 'receipt'])
+        ->name('struk.show');
 
 });
 

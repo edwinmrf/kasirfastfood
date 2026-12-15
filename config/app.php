@@ -65,7 +65,12 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
+
+    'admin_seed' => [
+        'email' => env('ADMIN_SEED_EMAIL', 'admin@cravehouse.com'),
+        'password' => env('ADMIN_SEED_PASSWORD'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
