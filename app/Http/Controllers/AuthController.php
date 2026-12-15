@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -15,90 +16,99 @@ class AuthController extends Controller
         return view('authentication.login');
     }
 
-    // Memproses login Admin dan Kasir
+    // Proses login
     public function login(Request $request)
     {
-        // Memvalidasi email dan password
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required|string',
         ]);
 
-        // Memeriksa kecocokan email dan password
-        if (Auth::attempt($credentials)) {
-
-            // Memeriksa apakah akun sudah aktif
-            if (!Auth::user()->is_active) {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'email' => 'Akun belum disetujui oleh Admin.'
-                ]);
-            }
-
-            // Memperbarui session setelah login berhasil
-            $request->session()->regenerate();
-
-            // Mengarahkan pengguna sesuai role
-            if (Auth::user()->role == 'admin') {
-                return redirect('/admin/dashboard');
-            }
-
-            return redirect('/kasir/dashboard');
+        if (! Auth::attempt($credentials)) {
+            throw ValidationException::withMessages([
+                'email' => 'Email atau password tidak sesuai.',
+            ]);
         }
 
-        // Menampilkan pesan jika login gagal
-        return back()->withErrors([
-            'email' => 'Email atau password tidak sesuai.'
-        ])->onlyInput('email');
+        $user = Auth::user();
+
+        if (! in_array($user->role, ['admin', 'kasir'], true)) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Role akun tidak dikenali.',
+            ]);
+        }
+
+        if ($user->role === 'kasir' && $user->status === 'pending') {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Kasir Anda masih menunggu persetujuan Admin.',
+            ]);
+        }
+
+        if (
+            ! $user->is_active ||
+            ($user->role === 'kasir' && $user->status !== 'active')
+        ) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda sedang dinonaktifkan oleh Admin.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+
+        // Redirect berdasarkan role
+        if ($user->role === 'admin') {
+            return redirect()->intended('/admin/dashboard');
+        }
+
+        return redirect()->intended('/kasir/dashboard');
     }
 
-    // Menampilkan halaman registrasi Kasir
+    // Menampilkan halaman register
     public function showRegister()
     {
         return view('authentication.register');
     }
 
-    // Memproses pendaftaran akun Kasir
+    // Proses register
     public function register(Request $request)
     {
-        // Memvalidasi data registrasi
-        $validated = $request->validate([
+        $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed'
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Menyimpan akun baru ke database
         User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
             'role' => 'kasir',
-            'is_active' => false
+            'is_active' => false,
+            'status' => 'pending',
         ]);
 
-        // Mengarahkan kembali ke login setelah registrasi
-        return redirect('/login')->with(
-            'success',
-            'Registrasi berhasil. Silakan tunggu persetujuan Admin.'
-        );
+        return redirect()
+            ->route('login')
+            ->with(
+                'success',
+                'Pendaftaran berhasil! Silakan tunggu persetujuan Admin.'
+            );
     }
 
-    // Memproses logout pengguna
+    // Proses logout
     public function logout(Request $request)
     {
         Auth::logout();
 
-        // Mengakhiri session pengguna
         $request->session()->invalidate();
-
-        // Membuat token session baru
         $request->session()->regenerateToken();
 
-        return redirect('/login')->with(
-            'success',
-            'Kamu berhasil logout.'
-        );
+        return redirect()->route('login');
     }
 }
