@@ -1,216 +1,97 @@
-
 @extends('layouts.panel', ['role' => 'admin', 'active' => 'riwayat', 'subtitle' => 'Panel Admin'])
 
 @section('title', 'Riwayat Transaksi — Crave House')
 
 @section('content')
-<header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-    <div class="space-y-1">
-        <h1 class="font-display font-bold text-[28px] sm:text-[32.8px] leading-[1.2] tracking-[-0.29px] text-[#69110D]">
-            Riwayat Transaksi
-        </h1>
-        <p class="text-[15.5px] sm:text-[16.4px] leading-[23.4px] text-[#665C55]">
-            Telusuri seluruh catatan pesanan dan pembayaran pelanggan Crave House.
-        </p>
-    </div>
-
-    <button id="toggle-empty-preview" type="button" class="ch-btn-secondary h-[44px] px-4 text-[14px] shrink-0 cursor-pointer">
-        Pratinjau Hasil Kosong
-    </button>
+<header>
+    <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">Riwayat Transaksi</h1>
+    <p class="mt-1 text-[15px] text-[#665C55]">Tinjau seluruh transaksi yang tercatat.</p>
 </header>
 
-{{-- TABEL RIWAYAT TRANSAKSI --}}
-<section class="ch-card overflow-hidden">
-    <div class="h-[14px] w-full ch-checkered-strip border-b border-[#E3D8C9]"></div>
+@if (session('success'))
+    <div role="status" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
+@endif
 
-    {{-- JUMLAH DAN TOTAL TRANSAKSI --}}
-    <div class="px-5 py-3.5 sm:px-6 bg-[#FAF0DC]/50 border-b border-[#E3D8C9] flex flex-wrap items-center justify-between gap-2 text-[14px]">
-        <span id="riwayat-count-label" class="font-semibold text-[#665C55]">
-            3 transaksi ditemukan
-        </span>
-
-        <span class="font-semibold text-[#69110D]">
-            Total: <span id="riwayat-sum-label">Rp173.000</span>
-        </span>
+@if ($errors->any())
+    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <ul class="list-disc space-y-1 pl-5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
     </div>
+@endif
 
-    {{-- TABEL --}}
-    <div id="riwayat-table-wrap" class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[780px]">
-            <thead>
-                <tr class="bg-[#FAF0DC] border-b border-[#E3D8C9] text-[13px] font-semibold tracking-[0.29px] text-[#665C55] uppercase">
-                    <th class="px-6 py-3.5">Kode</th>
-                    <th class="px-4 py-3.5">Waktu</th>
-                    <th class="px-4 py-3.5">Kasir</th>
-                    <th class="px-4 py-3.5">Tipe &amp; Pelanggan</th>
-                    <th class="px-4 py-3.5">Metode</th>
-                    <th class="px-4 py-3.5">Total</th>
-                    <th class="px-6 py-3.5 text-right">Aksi</th>
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <article class="ch-card p-5">
+        <p class="text-sm font-semibold text-[#665C55]">Jumlah Transaksi</p>
+        <p class="mt-2 font-display text-[28px] font-bold text-[#69110D]">{{ number_format($transactionCount, 0, ',', '.') }}</p>
+    </article>
+    <article class="ch-card p-5">
+        <p class="text-sm font-semibold text-[#665C55]">Total Nilai Transaksi</p>
+        <p class="mt-2 font-display text-[28px] font-bold text-[#69110D]">Rp{{ number_format($transactionTotal, 0, ',', '.') }}</p>
+    </article>
+</section>
+
+<section class="ch-card overflow-hidden">
+    <form method="GET" action="{{ route('admin.riwayat') }}" class="flex flex-col sm:flex-row sm:items-end gap-3 border-b border-[#E3D8C9] bg-[#FFFCF7] p-4">
+        <div class="grid flex-1 grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-sm font-semibold text-[#665C55]">
+                Tanggal
+                <input type="date" name="date" value="{{ $filters['date'] }}" class="mt-1 block w-full rounded-lg border border-[#D8CABC] bg-white px-3 py-2 text-sm text-[#3A2D25]">
+            </label>
+            <label class="block text-sm font-semibold text-[#665C55]">
+                Metode Pembayaran
+                <select name="payment_method" class="mt-1 block w-full rounded-lg border border-[#D8CABC] bg-white px-3 py-2 text-sm text-[#3A2D25]">
+                    <option value="">Semua metode</option>
+                    <option value="cash" @selected($filters['payment_method'] === 'cash')>Tunai</option>
+                    <option value="non_cash" @selected($filters['payment_method'] === 'non_cash')>Non-tunai</option>
+                </select>
+            </label>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="ch-btn-primary h-[42px] px-5">Terapkan</button>
+            <a href="{{ route('admin.riwayat') }}" class="inline-flex h-[42px] items-center rounded-lg border border-[#D8CABC] bg-white px-4 text-sm font-semibold text-[#665C55] hover:bg-[#FAF0DC]">Reset</a>
+        </div>
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[760px] text-left">
+            <thead class="bg-[#FAF0DC] text-[13px] font-semibold uppercase text-[#665C55]">
+                <tr>
+                    <th class="px-5 py-3">Kode</th>
+                    <th class="px-5 py-3">Waktu</th>
+                    <th class="px-5 py-3">Kasir</th>
+                    <th class="px-5 py-3">Tipe</th>
+                    <th class="px-5 py-3">Pembayaran</th>
+                    <th class="px-5 py-3 text-right">Total</th>
+                    <th class="px-5 py-3 text-right">Tindakan</th>
                 </tr>
             </thead>
-
-            <tbody id="riwayat-tbody" class="divide-y divide-[#E3D8C9] text-[15px] text-[#26211F]"></tbody>
+            <tbody class="divide-y divide-[#E3D8C9] text-sm">
+                @forelse ($orders as $order)
+                    <tr class="hover:bg-[#FCF6EA]">
+                        <td class="px-5 py-4 font-semibold text-[#69110D]">{{ $order->order_code }}</td>
+                        <td class="px-5 py-4 whitespace-nowrap text-[#665C55]">{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                        <td class="px-5 py-4">{{ $order->cashier->name }}</td>
+                        <td class="px-5 py-4">{{ $order->order_type === 'dine_in' ? 'Dine In' : 'Take Away' }}</td>
+                        <td class="px-5 py-4">{{ $order->payment_method === 'cash' ? 'Tunai' : 'Non-tunai' }}</td>
+                        <td class="px-5 py-4 text-right font-semibold whitespace-nowrap">Rp{{ number_format($order->total_price, 0, ',', '.') }}</td>
+                        <td class="px-5 py-4">
+                            <div class="flex justify-end gap-2">
+                                <a href="{{ route('transaksi.detail', ['order' => $order->order_code]) }}" class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]">Detail</a>
+                                <a href="{{ route('struk.show', ['order' => $order->order_code]) }}" class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]">Struk</a>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-5 py-12 text-center text-[#665C55]">Tidak ada transaksi yang sesuai.</td></tr>
+                @endforelse
+            </tbody>
         </table>
     </div>
-
-    {{-- EMPTY STATE --}}
-    <div id="riwayat-empty-state" class="hidden py-14 px-6 text-center space-y-3">
-        <div class="w-14 h-14 mx-auto rounded-full bg-[#FAF0DC] border border-[#E3D8C9] flex items-center justify-center">
-            <img src="{{ asset('assets/figma/eab72d087ffd70d8.svg') }}" alt="" class="w-6 h-6">
-        </div>
-
-        <div class="space-y-1">
-            <h2 class="font-display font-bold text-[20px] text-[#69110D]">
-                Tidak Ada Transaksi Ditemukan
-            </h2>
-
-            <p class="text-[14.5px] text-[#665C55] max-w-[380px] mx-auto">
-                Belum ada catatan transaksi yang dapat ditampilkan.
-            </p>
-        </div>
-
-        <button id="riwayat-empty-reset" type="button" class="ch-btn-secondary h-[42px] px-5 text-[14px] cursor-pointer">
-            Tampilkan Semua Transaksi
-        </button>
-    </div>
+    @if ($orders->hasPages())
+        <div class="border-t border-[#E3D8C9] px-5 py-4">{{ $orders->links() }}</div>
+    @endif
 </section>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const store = window.CraveStore;
-
-    const tbody = document.getElementById('riwayat-tbody');
-    const tableWrap = document.getElementById('riwayat-table-wrap');
-    const emptyState = document.getElementById('riwayat-empty-state');
-
-    const countLabel = document.getElementById('riwayat-count-label');
-    const sumLabel = document.getElementById('riwayat-sum-label');
-
-    const previewEmptyBtn = document.getElementById('toggle-empty-preview');
-    const emptyResetBtn = document.getElementById('riwayat-empty-reset');
-
-    let forceEmpty = false;
-
-    // MENAMPILKAN SEMUA RIWAYAT TRANSAKSI
-    function render() {
-        const state = store.load();
-
-        // Tidak menggunakan Search atau Filter
-        const filtered = forceEmpty
-            ? []
-            : [...state.transactions].reverse();
-
-        const totalSum = filtered.reduce(
-            (acc, tx) => acc + (Number(tx.total) || 0),
-            0
-        );
-
-        countLabel.textContent = `${filtered.length} transaksi ditemukan`;
-        sumLabel.textContent = store.formatRp(totalSum);
-
-        // EMPTY STATE
-        if (filtered.length === 0) {
-            tableWrap.classList.add('hidden');
-            emptyState.classList.remove('hidden');
-            return;
-        }
-
-        tableWrap.classList.remove('hidden');
-        emptyState.classList.add('hidden');
-
-        // MENAMPILKAN DATA TABEL
-        tbody.innerHTML = filtered.map((tx) => {
-            const payBadge = tx.paymentMethod === 'Tunai'
-                ? `<span class="inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold bg-[#DCFCE7] text-[#166534]">
-                       Tunai
-                   </span>`
-                : `<span class="inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold bg-[#FFEEDB] text-[#442C00]">
-                       Non-tunai
-                   </span>`;
-
-            const customer = tx.customerName
-                ? ` • ${store.escapeHtml(tx.customerName)}`
-                : '';
-
-            return `
-                <tr class="hover:bg-[#FAF0DC]/45 transition-colors">
-
-                    <td class="px-6 py-4 font-mono font-semibold text-[#69110D]">
-                        ${store.escapeHtml(tx.code)}
-                    </td>
-
-                    <td class="px-4 py-4 text-[#665C55]">
-                        ${store.escapeHtml(tx.timeLabel)}
-                    </td>
-
-                    <td class="px-4 py-4 font-medium">
-                        ${store.escapeHtml(tx.cashier)}
-                    </td>
-
-                    <td class="px-4 py-4">
-                        ${store.escapeHtml(tx.orderType)}${customer}
-                    </td>
-
-                    <td class="px-4 py-4">
-                        ${payBadge}
-                    </td>
-
-                    <td class="px-4 py-4 font-semibold">
-                        ${store.formatRp(tx.total)}
-                    </td>
-
-                    <td class="px-6 py-4">
-                        <div class="flex items-center justify-end gap-2">
-
-                            <a href="/transaksi/${encodeURIComponent(tx.code)}?from=admin"
-                               class="h-[36px] px-3 rounded-[9px] border border-[#897B70] bg-[#FFFCF7] hover:bg-[#FAF0DC] inline-flex items-center gap-1.5 text-[13.5px] font-semibold">
-
-                                <img src="/assets/figma/1eac05bbac0e85d7.svg" alt="" class="w-4 h-4">
-
-                                <span>Detail</span>
-                            </a>
-
-                            <a href="/struk/${encodeURIComponent(tx.code)}?from=admin"
-                               class="h-[36px] px-3 rounded-[9px] border border-[#E3D8C9] bg-[#FAF0DC]/65 hover:bg-[#FAF0DC] inline-flex items-center gap-1.5 text-[13.5px] font-semibold">
-
-                                <span>Struk</span>
-                            </a>
-
-                        </div>
-                    </td>
-
-                </tr>
-            `;
-        }).join('');
-    }
-
-    // RESET PREVIEW EMPTY STATE
-    function resetAll() {
-        forceEmpty = false;
-
-        previewEmptyBtn.textContent = 'Pratinjau Hasil Kosong';
-
-        render();
-    }
-
-    // TOMBOL PRATINJAU HASIL KOSONG
-    previewEmptyBtn.addEventListener('click', () => {
-        forceEmpty = !forceEmpty;
-
-        previewEmptyBtn.textContent = forceEmpty
-            ? 'Tampilkan Data'
-            : 'Pratinjau Hasil Kosong';
-
-        render();
-    });
-
-    // TOMBOL TAMPILKAN SEMUA TRANSAKSI
-    emptyResetBtn.addEventListener('click', resetAll);
-
-    // TAMPILKAN DATA SAAT HALAMAN DIBUKA
-    render();
-});
-</script>
-@endpush

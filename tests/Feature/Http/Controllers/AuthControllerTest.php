@@ -161,6 +161,32 @@ class AuthControllerTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_deactivated_cashier_loses_access_to_an_existing_session(): void
+    {
+        $cashier = User::factory()->create([
+            'role' => 'kasir',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('kasir.dashboard'))
+            ->assertOk();
+
+        $cashier->update([
+            'is_active' => false,
+            'status' => 'inactive',
+        ]);
+
+        $this->get(route('kasir.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors([
+                'email' => 'Akun Anda sedang dinonaktifkan oleh Admin.',
+            ]);
+
+        $this->assertGuest();
+    }
+
     public function test_admin_with_pending_status_can_log_in_and_reach_admin_dashboard(): void
     {
         $admin = User::factory()->create([

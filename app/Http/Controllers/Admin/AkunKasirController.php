@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AkunKasirController extends Controller
@@ -12,6 +14,7 @@ class AkunKasirController extends Controller
     public function index(): View
     {
         $cashiers = User::where('role', 'kasir')
+            ->withCount('orders')
             ->orderByDesc('created_at')
             ->get();
 
@@ -23,6 +26,71 @@ class AkunKasirController extends Controller
             'cashiers',
             'pendingCount'
         ));
+    }
+
+    public function form(Request $request): View
+    {
+        $cashier = $request->filled('id')
+            ? User::where('role', 'kasir')->findOrFail($request->integer('id'))
+            : null;
+
+        return view('admin.akun-form', [
+            'cashier' => $cashier,
+            'formAction' => $cashier
+                ? route('admin.akun.update', $cashier)
+                : route('admin.akun.store'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'status' => ['required', Rule::in(['active', 'pending', 'inactive'])],
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'role' => 'kasir',
+            'status' => $validated['status'],
+            'is_active' => $validated['status'] === 'active',
+        ]);
+
+        return redirect()
+            ->route('admin.akun')
+            ->with('success', 'Akun kasir berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->role === 'kasir', 404);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'status' => ['required', Rule::in(['active', 'pending', 'inactive'])],
+        ]);
+
+        if (blank($validated['password'] ?? null)) {
+            unset($validated['password']);
+        }
+
+        $validated['is_active'] = $validated['status'] === 'active';
+        $user->update($validated);
+
+        return redirect()
+            ->route('admin.akun')
+            ->with('success', 'Akun kasir berhasil diperbarui.');
     }
 
     public function approve(User $user): RedirectResponse
@@ -44,7 +112,10 @@ class AkunKasirController extends Controller
 
     public function toggle(User $user): RedirectResponse
     {
-        abort_unless($user->role === 'kasir', 404);
+        abort_unless(
+            $user->role === 'kasir' && in_array($user->status, ['active', 'inactive'], true),
+            404
+        );
 
         $newStatus = $user->status === 'active'
             ? 'inactive'
@@ -63,6 +134,15 @@ class AkunKasirController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         abort_unless($user->role === 'kasir', 404);
+
+        if ($user->orders()->exists()) {
+            return redirect()
+                ->route('admin.akun')
+                ->with(
+                    'error',
+                    'Akun kasir yang memiliki riwayat transaksi tidak dapat dihapus.'
+                );
+        }
 
         $user->delete();
 

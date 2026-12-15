@@ -81,17 +81,19 @@
             <div class="p-[18px] space-y-3">
                 <div>
                     <p id="sidebar-user-name" class="font-semibold text-[16.4px] leading-[23.4px] text-[#26211F]">
-                        {{ $role === 'admin' ? 'Sari Wijaya' : 'Raka' }}
+                        {{ request()->user()->name }}
                     </p>
                     <p id="sidebar-user-role" class="font-semibold text-[14px] leading-[18.75px] tracking-[0.29px] text-[#665C55]">
                         {{ $role === 'admin' ? 'Admin Restoran' : 'Kasir Aktif' }}
                     </p>
                 </div>
-                <a href="{{ route('login') }}"
-                   class="flex items-center gap-3 h-[51.5px] px-[14px] rounded-[10px] font-semibold text-[16.4px] text-[#B42318] hover:bg-[#FFEDEA] transition-colors">
-                    <img src="{{ asset('assets/figma/56da6788c33853bc.svg') }}" alt="" class="w-[21px] h-[21px] shrink-0">
-                    <span>Keluar</span>
-                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="flex h-[51.5px] w-full items-center gap-3 rounded-[10px] px-[14px] text-left font-semibold text-[16.4px] text-[#B42318] transition-colors hover:bg-[#FFEDEA]">
+                        <img src="{{ asset('assets/figma/56da6788c33853bc.svg') }}" alt="" class="w-[21px] h-[21px] shrink-0">
+                        <span>Keluar</span>
+                    </button>
+                </form>
             </div>
             <div class="h-[14px] w-full ch-checkered-strip border-t border-[#E3D8C9]"></div>
         </div>

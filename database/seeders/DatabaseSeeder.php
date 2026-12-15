@@ -9,8 +9,8 @@ class DatabaseSeeder extends Seeder
     // Menjalankan seeder yang dibutuhkan aplikasi
     public function run(): void
     {
-        // Membuat akun Admin awal Crave House
         $this->call([
+            CategorySeeder::class,
             AdminSeeder::class,
         ]);
     }

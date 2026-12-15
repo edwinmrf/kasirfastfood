@@ -1,6 +1,6 @@
 @php
-    $fromRole = request('from') === 'admin' ? 'admin' : 'kasir';
-    $txCode = $transactionCode ?? 'CH-000001';
+    $fromRole = $viewRole ?? 'kasir';
+    $txCode = $order->order_code;
 @endphp
 @extends('layouts.centered')
 
@@ -9,7 +9,7 @@
 @section('content')
 <div class="w-full max-w-[440px] flex flex-col items-center gap-5">
     <div class="no-print w-full flex items-center justify-between gap-3">
-        <a href="{{ route('transaksi.detail', ['code' => $txCode]) }}?from={{ $fromRole }}"
+        <a href="{{ route('transaksi.detail', ['order' => $txCode]) }}"
            class="ch-btn-secondary h-[44px] px-4 inline-flex items-center gap-2 text-[14.5px]">
             <img src="{{ asset('assets/figma/877ab87a0299ab86.svg') }}" alt="" class="w-4 h-4">
             <span>Kembali</span>
@@ -40,36 +40,50 @@
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#665C55]">Waktu</span>
-                    <span id="struk-time">-</span>
+                    <span id="struk-time">{{ $order->created_at->format('d/m/Y H:i') }}</span>
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#665C55]">Kasir</span>
-                    <span id="struk-cashier">-</span>
+                    <span id="struk-cashier">{{ $order->cashier->name }}</span>
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#665C55]">Tipe / Pelanggan</span>
-                    <span id="struk-customer">-</span>
+                    <span id="struk-customer">{{ $order->order_type === 'dine_in' ? 'Dine In' : 'Take Away' }}{{ $order->customer_name ? ' / '.$order->customer_name : '' }}</span>
                 </div>
             </div>
 
-            <div class="border-t border-dashed border-[#897B70]/60 pt-4 space-y-2.5" id="struk-items-list"></div>
+            <div class="border-t border-dashed border-[#897B70]/60 pt-4 space-y-2.5" id="struk-items-list">
+                @forelse ($order->details as $detail)
+                    <div class="space-y-0.5">
+                        <div class="flex justify-between gap-2 font-semibold">
+                            <span>{{ $detail->menu_name }}</span>
+                            <span>Rp{{ number_format($detail->subtotal, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="text-[12px] text-[#665C55]">
+                            {{ $detail->quantity }} × Rp{{ number_format($detail->unit_price, 0, ',', '.') }}{{ $detail->note ? ' ('.$detail->note.')' : '' }}
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-center text-[#665C55]">Detail menu tidak tersedia.</p>
+                @endforelse
+            </div>
 
             <div class="border-t border-dashed border-[#897B70]/60 pt-4 space-y-1.5">
                 <div class="flex justify-between gap-2 text-[15px] font-bold text-[#69110D]">
                     <span>TOTAL</span>
-                    <span id="struk-total">Rp70.000</span>
+                    <span id="struk-total">Rp{{ number_format($order->total_price, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#665C55]">Metode</span>
-                    <span id="struk-method">Tunai</span>
+                    <span id="struk-method">{{ $order->payment_method === 'cash' ? 'Tunai' : 'Non-tunai' }}</span>
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#665C55]">Dibayar</span>
-                    <span id="struk-paid">Rp100.000</span>
+                    <span id="struk-paid">Rp{{ number_format($order->paid_amount, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between gap-2 font-bold text-[#166534]">
                     <span>Kembalian</span>
-                    <span id="struk-change">Rp30.000</span>
+                    <span id="struk-change">Rp{{ number_format($order->change_amount, 0, ',', '.') }}</span>
                 </div>
             </div>
 
@@ -87,34 +101,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const store = window.CraveStore;
-    const state = store.load();
-    const targetCode = @json($txCode);
-    const tx = state.transactions.find((t) => t.code === targetCode) || state.transactions[0];
-
-    if (tx) {
-        document.getElementById('struk-code').textContent = tx.code;
-        document.getElementById('struk-time').textContent = tx.timeLabel;
-        document.getElementById('struk-cashier').textContent = tx.cashier;
-        document.getElementById('struk-customer').textContent = `${tx.orderType}${tx.customerName ? ' / ' + tx.customerName : ''}`;
-        document.getElementById('struk-total').textContent = store.formatRp(tx.total);
-        document.getElementById('struk-method').textContent = tx.paymentMethod;
-        document.getElementById('struk-paid').textContent = store.formatRp(tx.paid);
-        document.getElementById('struk-change').textContent = store.formatRp(tx.change);
-
-        document.getElementById('struk-items-list').innerHTML = tx.items.map((it) => `
-            <div class="space-y-0.5">
-                <div class="flex justify-between gap-2 font-semibold">
-                    <span>${store.escapeHtml(it.name)}</span>
-                    <span>${store.formatRp(it.price * it.qty)}</span>
-                </div>
-                <div class="text-[12px] text-[#665C55]">
-                    ${it.qty} × ${store.formatRp(it.price)}${it.note ? ' (' + store.escapeHtml(it.note) + ')' : ''}
-                </div>
-            </div>
-        `).join('');
-    }
-
     document.getElementById('print-receipt-btn').addEventListener('click', () => {
         window.print();
     });
