@@ -2,8 +2,150 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-ch-bg: #FEF4E0;
+    --color-ch-on-bg: #26211F;
+    --color-ch-surface: #FFFCF7;
+    --color-ch-surface-muted: #FAF0DC;
+    --color-ch-surface-alt: #FCF6EA;
+    --color-ch-on-surface-muted: #665C55;
+    --color-ch-primary: #B50B1A;
+    --color-ch-primary-hover: #950A16;
+    --color-ch-primary-container: #FFEDEB;
+    --color-ch-on-primary-container: #680008;
+    --color-ch-secondary: #F5AC23;
+    --color-ch-secondary-container: #FFEEDB;
+    --color-ch-on-secondary-container: #442C00;
+    --color-ch-heading: #69110D;
+    --color-ch-divider: #E3D8C9;
+    --color-ch-input-border: #897B70;
+    --color-ch-success: #166534;
+    --color-ch-success-container: #DCFCE7;
+    --color-ch-error: #B42318;
+    --color-ch-error-container: #FFEDEA;
+    --color-ch-warning: #854D0E;
+    --color-ch-warning-container: #FEF3C7;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        color: var(--color-ch-on-bg);
+        background-color: var(--color-ch-bg);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, .font-display {
+        font-family: var(--font-display);
+        font-variation-settings: "opsz" 14, "wdth" 100;
+    }
+}
+
+.ch-card {
+    background-color: #FFFCF7;
+    border: 1.172px solid #E3D8C9;
+    border-radius: 12px;
+    box-shadow: 0 1.172px 2.344px rgba(0, 0, 0, 0.05);
+}
+
+.ch-card-elevated {
+    background-color: #FFFCF7;
+    border: 1.172px solid #E3D8C9;
+    border-radius: 12px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.14);
+}
+
+.ch-input {
+    background-color: #FFFCF7;
+    border: 1.172px solid #897B70;
+    border-radius: 12px;
+    color: #26211F;
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.ch-input:focus {
+    outline: none;
+    border-color: #B50B1A;
+    box-shadow: 0 0 0 3px rgba(181, 11, 26, 0.12);
+}
+
+.ch-btn-primary {
+    background-color: #B50B1A;
+    color: #FFFFFF;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.ch-btn-primary:hover {
+    background-color: #950A16;
+}
+
+.ch-btn-secondary {
+    background-color: #FFFCF7;
+    border: 1.172px solid #897B70;
+    color: #26211F;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.ch-btn-secondary:hover {
+    background-color: #FAF0DC;
+}
+
+.ch-btn-accent {
+    background-color: #F5AC23;
+    color: #26211F;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 1.172px 1.172px rgba(0, 0, 0, 0.05);
+}
+
+.ch-checkered-strip {
+    background-image: url('/assets/figma/90ca4e8922be22c8.png');
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+}
+
+.ch-checkered-backdrop {
+    background-color: #FEF4E0;
+    background-image: url('/assets/figma/bfb3ae5f981920af.png');
+    background-repeat: repeat;
+    background-size: 640px auto;
+}
+
+.ch-modal-enter {
+    animation: chSurfaceEnter 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes chSurfaceEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .print-receipt {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+    }
 }

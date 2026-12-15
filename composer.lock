@@ -6198,6 +6198,7 @@
     "packages-dev": [
         {
             "name": "composer/semver",
+<<<<<<< Updated upstream
             "version": "3.6.0",
             "source": {
                 "type": "git",
@@ -6208,6 +6209,18 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
                 "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+=======
+            "version": "3.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/composer/semver.git",
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/composer/semver/zipball/043e838aba4411bd027634927a363aede5cf6c0e",
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e",
+>>>>>>> Stashed changes
                 "shasum": ""
             },
             "require": {
@@ -6259,7 +6272,11 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
+<<<<<<< Updated upstream
                 "source": "https://github.com/composer/semver/tree/3.6.0"
+=======
+                "source": "https://github.com/composer/semver/tree/3.6.1"
+>>>>>>> Stashed changes
             },
             "funding": [
                 {
@@ -6271,7 +6288,11 @@
                     "type": "github"
                 }
             ],
+<<<<<<< Updated upstream
             "time": "2026-10-29T09:13:34+00:00"
+=======
+            "time": "2026-12-14T15:35:00+00:00"
+>>>>>>> Stashed changes
         },
         {
             "name": "fakerphp/faker",
