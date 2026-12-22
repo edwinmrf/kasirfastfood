@@ -24,7 +24,6 @@
                     {{ $txCode }}
                 </span>
             </div>
-            <p class="text-[15.5px] text-[#665C55] mt-1">Rincian menu, metode pembayaran, serta status transaksi.</p>
         </div>
 
     </div>

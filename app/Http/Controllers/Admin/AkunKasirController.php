@@ -11,9 +11,18 @@ use Illuminate\View\View;
 
 class AkunKasirController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('search', ''));
+
         $cashiers = User::where('role', 'kasir')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%')
+                        ->orWhere('status', 'like', '%' . $search . '%');
+                });
+            })
             ->withCount('orders')
             ->orderByDesc('created_at')
             ->get();

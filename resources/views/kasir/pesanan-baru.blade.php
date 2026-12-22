@@ -19,9 +19,6 @@
             <h1 class="font-display font-bold text-[28px] sm:text-[32.8px] leading-[1.2] tracking-[-0.29px] text-[#69110D]">
                 Pesanan Baru
             </h1>
-            <p class="text-[15.5px] sm:text-[16.4px] leading-[23.4px] text-[#665C55]">
-                Pilih menu makanan dan minuman yang dipesan pelanggan ke dalam keranjang.
-            </p>
         </header>
 
         <div class="ch-card p-4 space-y-3.5">

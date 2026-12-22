@@ -6,7 +6,6 @@
 <div>
     <a href="{{ route('admin.akun') }}" class="font-semibold text-[#665C55] hover:text-[#B50B1A]">← Kembali ke Daftar Akun Kasir</a>
     <h1 class="mt-3 font-display text-[28px] font-bold text-[#69110D]">{{ $cashier ? 'Ubah Akun Kasir' : 'Tambah Akun Kasir' }}</h1>
-    <p class="mt-1 text-[15px] text-[#665C55]">Kelola identitas, email login, dan status akses kasir.</p>
 </div>
 
 @if ($errors->any())
@@ -17,7 +16,7 @@
     </div>
 @endif
 
-<section class="ch-card max-w-3xl overflow-hidden">
+<section class="ch-card w-full overflow-hidden">
     <div class="h-[14px] w-full ch-checkered-strip border-b border-[#E3D8C9]"></div>
     <form method="POST" action="{{ $formAction }}" class="space-y-5 p-6 sm:p-8">
         @csrf

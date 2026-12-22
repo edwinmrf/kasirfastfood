@@ -6,7 +6,6 @@
 <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
     <div>
         <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">Dashboard Kasir</h1>
-        <p class="mt-1 text-[15px] text-[#665C55]">Ringkasan transaksi dan penjualan Anda hari ini.</p>
     </div>
     <a href="{{ route('kasir.pesanan') }}" class="ch-btn-primary h-[46px] px-5 inline-flex items-center justify-center">
         Pesanan Baru

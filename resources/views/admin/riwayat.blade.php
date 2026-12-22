@@ -5,7 +5,6 @@
 @section('content')
 <header>
     <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">Riwayat Transaksi</h1>
-    <p class="mt-1 text-[15px] text-[#665C55]">Tinjau seluruh transaksi yang tercatat.</p>
 </header>
 
 @if (session('success'))
@@ -80,7 +79,6 @@
                         <td class="px-5 py-4">
                             <div class="flex justify-end gap-2">
                                 <a href="{{ route('transaksi.detail', ['order' => $order->order_code]) }}" class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]">Detail</a>
-                                <a href="{{ route('struk.show', ['order' => $order->order_code]) }}" class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]">Struk</a>
                             </div>
                         </td>
                     </tr>

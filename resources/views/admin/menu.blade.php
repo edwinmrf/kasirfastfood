@@ -6,7 +6,6 @@
 <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
     <div>
         <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">Kelola Menu</h1>
-        <p class="mt-1 text-[15px] text-[#665C55]">Atur menu, kategori, harga, dan ketersediaan.</p>
     </div>
     <a href="{{ route('admin.menu.form') }}" class="ch-btn-primary inline-flex h-12 items-center justify-center px-5">Tambah Menu</a>
 </header>
@@ -25,6 +24,18 @@
 @endif
 
 <section class="ch-card overflow-hidden">
+    <form method="GET" action="{{ route('admin.menu') }}" class="flex flex-col gap-3 border-b border-[#E3D8C9] bg-[#FFFCF7] p-4 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+            <input type="search" name="search" value="{{ request('search') }}" placeholder="  Cari nama, kategori, atau deskripsi menu..."
+                   class="ch-input h-[46px] w-full pl-[44px] pr-4 text-[15px] [&::-webkit-search-cancel-button]:hidden">
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="ch-btn-primary h-[46px] px-5 text-[14.5px]">Cari</button>
+            @if (request()->filled('search'))
+                <a href="{{ route('admin.menu') }}" class="inline-flex h-[46px] items-center rounded-lg border border-[#D8CABC] bg-white px-4 text-[14.5px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]">Reset</a>
+            @endif
+        </div>
+    </form>
     <div class="overflow-x-auto">
         <table class="w-full min-w-[760px] text-left">
             <thead class="bg-[#FAF0DC] text-[13px] font-semibold uppercase text-[#665C55]">

@@ -22,11 +22,23 @@ class MenuController extends Controller
         '/assets/figma/4b1f5aa26aa4c036.png',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('search', ''));
+
         $menus = Menu::with('category')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('description', 'like', '%' . $search . '%')
+                        ->orWhereHas('category', function ($query) use ($search): void {
+                            $query->where('name', 'like', '%' . $search . '%');
+                        });
+                });
+            })
             ->orderBy('name')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         $menus->getCollection()->each(function (Menu $menu): void {
             $menu->setAttribute('image_url', $this->imageUrl($menu->image));

@@ -90,6 +90,32 @@ class MenuManagementTest extends TestCase
             ->assertSee('Saved Category');
     }
 
+    public function test_admin_can_search_menu_by_name_category_or_description(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+        $category = Category::factory()->create(['name' => 'Burger']);
+        Menu::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Classic Burger',
+            'description' => 'Daging sapi',
+        ]);
+        Menu::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Cheese Fries',
+            'description' => 'Kentang keju',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.menu', ['search' => 'Daging sapi']))
+            ->assertOk()
+            ->assertSee('Classic Burger')
+            ->assertDontSee('Cheese Fries');
+    }
+
     public function test_edit_menu_form_is_prefilled_from_database(): void
     {
         $admin = User::factory()->create([

@@ -6,7 +6,6 @@
 <div>
     <a href="{{ route('admin.menu') }}" class="font-semibold text-[#665C55] hover:text-[#B50B1A]">← Kembali ke Daftar Menu</a>
     <h1 class="mt-3 font-display text-[28px] font-bold text-[#69110D]">{{ $menu->exists ? 'Ubah Menu' : 'Tambah Menu Baru' }}</h1>
-    <p class="mt-1 text-[15px] text-[#665C55]">Lengkapi foto, kategori, harga, dan ketersediaan menu.</p>
 </div>
 
 @if ($errors->any())
@@ -17,7 +16,7 @@
     </div>
 @endif
 
-<section class="ch-card max-w-4xl overflow-hidden">
+<section class="ch-card w-full overflow-hidden">
     <div class="h-[14px] w-full ch-checkered-strip border-b border-[#E3D8C9]"></div>
     <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="grid grid-cols-1 gap-6 p-6 sm:p-8 lg:grid-cols-[280px_1fr]">
         @csrf

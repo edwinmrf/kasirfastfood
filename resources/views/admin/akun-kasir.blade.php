@@ -15,9 +15,6 @@
             <h1 class="font-display font-bold text-[28px] sm:text-[32.8px] leading-[1.2] tracking-[-0.29px] text-[#69110D]">
                 Kelola Akun Kasir
             </h1>
-            <p class="text-[15.5px] sm:text-[16.4px] text-[#665C55] mt-1">
-                Tinjau pendaftaran, persetujuan, dan status akses akun kasir.
-            </p>
         </div>
 
         <a href="{{ route('admin.akun.form') }}"
@@ -60,6 +57,18 @@
             {{ $cashiers->count() }} akun
         </span>
     </div>
+    <form method="GET" action="{{ route('admin.akun') }}" class="flex flex-col gap-3 border-b border-[#E3D8C9] bg-[#FFFCF7] p-4 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="  Cari nama, email, atau status kasir..."
+                   class="ch-input h-[46px] w-full pl-[44px] pr-4 text-[15px]">
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="ch-btn-primary h-[46px] px-5 text-[14.5px]">Cari</button>
+            @if (request()->filled('search'))
+                <a href="{{ route('admin.akun') }}" class="inline-flex h-[46px] items-center rounded-lg border border-[#D8CABC] bg-white px-4 text-[14.5px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]">Reset</a>
+            @endif
+        </div>
+    </form>
 
     <div class="overflow-x-auto">
         <table class="w-full min-w-[760px] text-left border-collapse">

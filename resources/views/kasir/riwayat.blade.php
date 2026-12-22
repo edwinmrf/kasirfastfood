@@ -8,9 +8,6 @@
         <h1 class="font-display font-bold text-[28px] sm:text-[32.8px] leading-[1.2] tracking-[-0.29px] text-[#69110D]">
             Riwayat Transaksi
         </h1>
-        <p class="text-[15.5px] sm:text-[16.4px] leading-[23.4px] text-[#665C55]">
-            Daftar pesanan dan pembayaran yang telah Anda proses pada shift ini.
-        </p>
     </div>
 
     <a href="{{ route('kasir.pesanan') }}" class="ch-btn-primary h-[46px] px-5 inline-flex items-center justify-center gap-2 text-[15px] shrink-0">
