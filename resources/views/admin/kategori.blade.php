@@ -1,204 +1,439 @@
+
 @extends('layouts.panel', ['role' => 'admin', 'active' => 'kategori', 'subtitle' => 'Panel Admin'])
 
-@section('title', 'Kelola Kategori — Crave House')
+@section('title', 'Kategori Menu — Crave House')
 
 @section('content')
-<header>
-    <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">Kelola Kategori</h1>
-</header>
 
-@if (session('success'))
-    <div role="status" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
-@endif
-@if (session('error') || $errors->any())
-    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-        {{ session('error') }}
-        @foreach ($errors->all() as $error)
-            <p>{{ $error }}</p>
-        @endforeach
-    </div>
-@endif
+<h1 class="font-display font-bold text-[28px] text-[#69110D]">Kelola Kategori</h1>
 
-<div class="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-6 items-start">
-    <section class="ch-card overflow-hidden">
-        <div class="h-[14px] w-full ch-checkered-strip border-b border-[#E3D8C9]"></div>
-        <div class="p-6 space-y-5">
-            <div>
-                <h2 class="font-display font-bold text-[20px] text-[#69110D]">Tambah Kategori</h2>
-                <p class="mt-1 text-sm text-[#665C55]">Tambahkan kategori baru ke katalog menu.</p>
-            </div>
-            <form method="POST" action="{{ route('admin.kategori.store') }}" class="space-y-4">
-                @csrf
-                <label for="category-name" class="block text-sm font-semibold text-[#26211F]">
-                    Nama Kategori
-                    <input id="category-name" name="name" type="text" maxlength="100" required value="{{ old('name') }}" class="ch-input mt-1.5 h-12 w-full px-4">
-                </label>
-                <button type="submit" class="ch-btn-primary h-12 w-full">Simpan Kategori</button>
-            </form>
-        </div>
-    </section>
+<style>
+    .kategori-page {
+        width: 100%;
+    }
 
-    <section class="ch-card overflow-hidden">
-        <div class="flex items-center justify-between gap-3 border-b border-[#E3D8C9] px-5 py-4 sm:px-6">
-            <h2 class="font-display text-[20px] font-bold text-[#69110D]">Daftar Kategori</h2>
-            <span class="rounded-full bg-[#FAF0DC] px-3 py-1 text-[13px] font-semibold text-[#665C55]">{{ $categories->count() }} kategori</span>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[620px] border-collapse text-left">
-                <thead>
-                    <tr>
-                        <th class="w-[72px] border-b border-[#E3D8C9] bg-[#FAF0DC] px-5 py-3 text-[13px] font-semibold uppercase tracking-[0.29px] text-[#665C55]">No</th>
-                        <th class="border-b border-[#E3D8C9] bg-[#FAF0DC] px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.29px] text-[#665C55]">Nama Kategori</th>
-                        <th class="border-b border-[#E3D8C9] bg-[#FAF0DC] px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.29px] text-[#665C55]">Jumlah Menu</th>
-                        <th class="border-b border-[#E3D8C9] bg-[#FAF0DC] px-5 py-3 text-right text-[13px] font-semibold uppercase tracking-[0.29px] text-[#665C55]">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="admin-kategori-tbody" class="divide-y divide-[#E3D8C9] text-[14.5px] text-[#26211F]">
-                    @forelse ($categories as $index => $category)
-                        <tr class="transition-colors hover:bg-[#FCF6EA]">
-                            <td class="px-5 py-4 text-[#665C55]">{{ $index + 1 }}</td>
-                            <td class="px-5 py-4">
-                                <p class="font-semibold">{{ $category->name }}</p>
-                            </td>
-                            <td class="px-4 py-4">
-                                <span class="inline-flex rounded-full bg-[#FAF0DC] px-3 py-1 text-[13px] font-semibold text-[#665C55]">{{ $category->menus_count }} menu</span>
-                            </td>
-                            <td class="px-5 py-4">
-                                <div class="flex justify-end gap-2">
-                                    <button type="button"
-                                            data-action="edit"
-                                            data-id="{{ $category->id }}"
-                                            data-name="{{ $category->name }}"
-                                            data-url="{{ route('admin.kategori.update', $category) }}"
-                                            class="rounded-[9px] border border-[#E3D8C9] bg-[#FFFCF7] px-3 py-2 text-[13px] font-semibold text-[#69110D] hover:bg-[#FAF0DC]">
-                                        Ubah
-                                    </button>
-                                    <button type="button"
-                                            data-action="delete"
-                                            data-name="{{ $category->name }}"
-                                            data-url="{{ route('admin.kategori.destroy', $category) }}"
-                                            data-menu-count="{{ $category->menus_count }}"
-                                            class="rounded-[9px] border border-[#B42318]/25 bg-[#FFEDEA] px-3 py-2 text-[13px] font-semibold text-[#B42318] hover:bg-[#FAD4CF]">
-                                        Hapus
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="px-5 py-12 text-center text-[#665C55]">Belum ada kategori.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-</div>
-@endsection
+    .kategori-layout {
+        display: grid;
+        grid-template-columns: minmax(250px, 0.95fr) minmax(0, 1.95fr);
+        gap: 16px;
+        align-items: start;
+    }
 
-@push('modals')
-<x-modal id="edit-kategori-modal" maxWidth="max-w-[440px]">
-    <form id="edit-kategori-form" method="POST" class="space-y-5">
-        @csrf
-        @method('PATCH')
-        <div>
-            <h3 class="font-display text-[21px] font-bold text-[#69110D]">Ubah Kategori</h3>
-            <p class="mt-1 text-[14px] text-[#665C55]">Perbarui nama kategori pada katalog menu.</p>
-        </div>
-        <label for="edit-kategori-name" class="block text-sm font-semibold text-[#26211F]">
-            Nama Kategori
-            <input id="edit-kategori-name" name="name" type="text" maxlength="100" required class="ch-input mt-1.5 h-12 w-full px-4">
-        </label>
-        <div class="flex justify-end gap-3">
-            <button type="button" data-modal-close="edit-kategori-modal" class="ch-btn-secondary h-[44px] px-5 text-[14px]">Batal</button>
-            <button type="submit" class="ch-btn-primary h-[44px] px-5 text-[14px]">Simpan Perubahan</button>
-        </div>
-    </form>
-</x-modal>
+    .kategori-card {
+        background: #FFFCF7;
+        border: 1px solid #E3D8C9;
+        border-radius: 11px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+        overflow: hidden;
+        min-width: 0;
+    }
 
-<x-modal id="delete-kategori-modal" maxWidth="max-w-[430px]">
-    <div class="space-y-5">
-        <div>
-            <h3 id="delete-kategori-title" class="font-display text-[21px] font-bold text-[#69110D]">Hapus Kategori?</h3>
-            <p id="delete-kategori-text" class="mt-2 text-[14.5px] text-[#665C55]"></p>
-        </div>
-        <div class="flex justify-end gap-3">
-            <button type="button" data-modal-close="delete-kategori-modal" class="ch-btn-secondary h-[44px] px-5 text-[14px]">Batal</button>
-            <button id="confirm-delete-kategori-btn" type="button" class="h-[44px] rounded-[12px] bg-[#B42318] px-5 text-[14px] font-semibold text-white hover:bg-[#950A16]">Ya, Hapus</button>
-        </div>
-    </div>
-</x-modal>
-@endpush
+    .kategori-form {
+        padding: 17px 18px 16px;
+    }
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const store = window.CraveStore;
-    let targetUrl = null;
+    .kategori-input {
+        display: block;
+        width: 100%;
+        height: 29px;
+        padding: 0 10px;
+        border: 1px solid #CFC2B2;
+        border-radius: 7px;
+        background: #fff;
+        font-size: 11px;
+        color: #26211F;
+        outline: none;
+    }
 
-    function openModal(id) {
-        if (store && typeof store.openModal === 'function') {
-            store.openModal(id);
+    .kategori-input:focus {
+        border-color: #B80F1C;
+        box-shadow: 0 0 0 2px rgba(184,15,28,.10);
+    }
+
+    .kategori-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: 100%;
+        height: 29px;
+        margin-top: 12px;
+        border: none;
+        border-radius: 7px;
+        background: #B80F1C;
+        color: white;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+    .kategori-submit:hover {
+        background: #94101A;
+    }
+
+    .kategori-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .kategori-table thead {
+        background: #FAF0DC;
+        color: #665C55;
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: .2px;
+    }
+
+    .kategori-table th {
+        padding: 10px 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .kategori-table td {
+        padding: 11px 13px;
+        border-bottom: 1px solid #E8DFD2;
+        font-size: 11px;
+    }
+
+    .kategori-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .kategori-table tbody tr:hover {
+        background: #FCF6EA;
+    }
+
+    .kategori-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .kategori-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 26px;
+        padding: 4px 9px;
+        border: 1px solid #E3D8C9;
+        border-radius: 7px;
+        background: white;
+        color: #51483F;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+    .kategori-btn-edit:hover {
+        background: #FAF0DC;
+    }
+
+    .kategori-btn-delete {
+        border-color: #EBCAC6;
+        background: #FFF8F7;
+        color: #B43A32;
+    }
+
+    .kategori-btn-delete:hover {
+        background: #FCE9E6;
+    }
+
+    .kategori-alert {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 13px;
+        border: 1px solid #E8BDB8;
+        border-radius: 9px;
+        background: #FFF0EE;
+        color: #A52B25;
+        box-shadow: 0 2px 5px rgba(0,0,0,.08);
+        font-size: 11px;
+    }
+
+    .kategori-alert button {
+        border: none;
+        background: transparent;
+        color: inherit;
+        font-size: 17px;
+        cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+        .kategori-layout {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
-    function submitAction(url, method) {
-        if (!url) return;
-
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = url;
-
-        const csrf = document.createElement('input');
-        csrf.type = 'hidden';
-        csrf.name = '_token';
-        csrf.value = '{{ csrf_token() }}';
-
-        const methodInput = document.createElement('input');
-        methodInput.type = 'hidden';
-        methodInput.name = '_method';
-        methodInput.value = method;
-
-        form.appendChild(csrf);
-        form.appendChild(methodInput);
-        document.body.appendChild(form);
-        form.submit();
+    @media (max-width: 520px) {
+        .kategori-table {
+            min-width: 460px;
+        }
     }
+</style>
 
-    document.querySelectorAll('#admin-kategori-tbody [data-action]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const action = button.dataset.action;
-            const name = button.dataset.name || '';
-            targetUrl = button.dataset.url || null;
+<div class="kategori-page space-y-5">
 
-            if (action === 'edit') {
-                const form = document.getElementById('edit-kategori-form');
-                form.action = targetUrl;
-                document.getElementById('edit-kategori-name').value = name;
-                openModal('edit-kategori-modal');
+    {{-- JUDUL --}}
+    <header>
+        <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">
+            Kategori Menu
+        </h1>
+    </header>
+
+    {{-- NOTIFIKASI ERROR --}}
+    @if (session('error'))
+        <div id="kategori-error" class="kategori-alert" role="alert">
+            <div class="flex items-start gap-3">
+                <span class="text-base">⊘</span>
+
+                <div>
+                    <p class="font-semibold text-[11px]">
+                        Kategori tidak dapat dihapus
+                    </p>
+
+                    <p class="mt-1 leading-relaxed">
+                        {{ session('error') }}
+                    </p>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                onclick="document.getElementById('kategori-error').remove()"
+                aria-label="Tutup notifikasi"
+            >
+                ×
+            </button>
+        </div>
+    @endif
+
+    {{-- NOTIFIKASI SUCCESS --}}
+    @if (session('success'))
+        <div
+            id="kategori-success"
+            role="status"
+            class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-xs text-green-800 flex justify-between items-center"
+        >
+            <span>{{ session('success') }}</span>
+
+            <button
+                type="button"
+                onclick="document.getElementById('kategori-success').remove()"
+            >
+                ×
+            </button>
+        </div>
+    @endif
+
+    {{-- NOTIFIKASI VALIDASI --}}
+    @if ($errors->any())
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- GRID UTAMA --}}
+    <div class="kategori-layout">
+
+        {{-- CARD TAMBAH KATEGORI --}}
+        <section class="kategori-card">
+
+            <div class="kategori-form">
+
+                <div class="mb-4">
+                    <h2 class="font-display font-bold text-[16px] text-[#69110D]">
+                        Tambah Kategori
+                    </h2>
+
+                    <p class="mt-1 text-[11px] text-[#665C55]">
+                        Tambahkan kategori baru ke katalog menu.
+                    </p>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ route('admin.kategori.store') }}"
+                >
+                    @csrf
+
+                    <label
+                        for="category-name"
+                        class="block mb-1 text-[11px] font-semibold text-[#26211F]"
+                    >
+                        Nama Kategori
+                    </label>
+
+                    <input
+                        id="category-name"
+                        name="name"
+                        type="text"
+                        maxlength="100"
+                        required
+                        value="{{ old('name') }}"
+                        placeholder="Contoh: Paket Hemat"
+                        class="kategori-input"
+                    >
+
+                    <button type="submit" class="kategori-submit">
+                        <span>▣</span>
+                        Simpan Kategori
+                    </button>
+                </form>
+
+            </div>
+        </section>
+
+        {{-- CARD DAFTAR KATEGORI --}}
+        <section class="kategori-card">
+
+            <div class="overflow-x-auto">
+
+                <table class="kategori-table">
+
+                    <thead>
+                        <tr>
+                            <th style="width:72px;">No</th>
+                            <th>Nama Kategori</th>
+                            <th>Jumlah Menu</th>
+                            <th style="text-align:right;">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @forelse ($categories as $category)
+
+                            <tr>
+
+                                <td>{{ $loop->iteration }}</td>
+
+                                {{-- NAMA KATEGORI --}}
+                                <td>
+                                    <span class="font-medium text-[#26211F]">
+                                        {{ $category->name }}
+                                    </span>
+
+                                    <form
+                                        id="edit-category-{{ $category->id }}"
+                                        method="POST"
+                                        action="{{ route('admin.kategori.update', $category) }}"
+                                        style="display:none;"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value="{{ $category->name }}"
+                                        >
+                                    </form>
+                                </td>
+
+                                {{-- JUMLAH MENU --}}
+                                <td class="text-[#665C55]" data-menu-count="{{ $category->menus_count }}">
+                                    {{ $category->menus_count }} menu
+                                </td>
+
+                                {{-- AKSI --}}
+                                <td>
+                                    <div class="kategori-actions">
+
+                                        {{-- UBAH --}}
+                                        <button
+                                            type="button"
+                                            class="kategori-btn kategori-btn-edit"
+                                            data-action="edit"
+                                            data-edit-category
+                                            data-category-name="{{ $category->name }}"
+                                            data-form-id="edit-category-{{ $category->id }}"
+                                        >
+                                            <span>✎</span>
+                                            Ubah
+                                        </button>
+
+                                        {{-- HAPUS --}}
+                                        <form
+                                            method="POST"
+                                            action="{{ route('admin.kategori.destroy', $category) }}"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button
+                                                type="submit"
+                                                class="kategori-btn kategori-btn-delete"
+                                                data-action="delete"
+                                            >
+                                                <span>▤</span>
+                                                Hapus
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+                                <td
+                                    colspan="4"
+                                    style="text-align:center; padding:35px 15px; color:#665C55;"
+                                >
+                                    Belum ada kategori.
+                                </td>
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{{-- SCRIPT UBAH KATEGORI --}}
+<script>
+    document.querySelectorAll('[data-edit-category]').forEach(button => {
+        button.addEventListener('click', function () {
+            const categoryName = this.dataset.categoryName;
+            const formId = this.dataset.formId;
+
+            const newName = prompt(
+                'Masukkan nama kategori baru:',
+                categoryName
+            );
+
+            if (newName === null) {
+                return;
             }
 
-            if (action === 'delete') {
-                const menuCount = Number(button.dataset.menuCount || 0);
-                const title = document.getElementById('delete-kategori-title');
-                const text = document.getElementById('delete-kategori-text');
-                const confirmButton = document.getElementById('confirm-delete-kategori-btn');
-
-                if (menuCount > 0) {
-                    title.textContent = 'Kategori Tidak Dapat Dihapus';
-                    text.textContent = `Kategori "${name}" masih digunakan oleh ${menuCount} menu. Hapus atau pindahkan menu tersebut terlebih dahulu.`;
-                    confirmButton.classList.add('hidden');
-                } else {
-                    title.textContent = 'Hapus Kategori?';
-                    text.textContent = `Apakah Anda yakin ingin menghapus kategori "${name}"?`;
-                    confirmButton.classList.remove('hidden');
-                }
-                openModal('delete-kategori-modal');
+            if (newName.trim() === '') {
+                alert('Nama kategori tidak boleh kosong.');
+                return;
             }
+
+            const form = document.getElementById(formId);
+            form.querySelector('input[name="name"]').value = newName.trim();
+            form.submit();
         });
     });
-
-    document.getElementById('confirm-delete-kategori-btn').addEventListener('click', () => {
-        submitAction(targetUrl, 'DELETE');
-    });
-});
 </script>
-@endpush
+
+@endsection

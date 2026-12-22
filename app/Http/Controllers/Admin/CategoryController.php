@@ -53,11 +53,15 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        if ($category->menus()->exists()) {
-            return back()->with(
-                'error',
-                'Kategori tidak dapat dihapus karena masih memiliki menu.'
-            );
+        $menuCount = $category->menus()->count();
+
+        if ($menuCount > 0) {
+            return redirect()
+                ->route('admin.kategori')
+                ->with(
+                    'error',
+                    "Kategori tidak dapat dihapus. Kategori {$category->name} masih memiliki {$menuCount} menu terkait. Pindahkan atau hapus menu tersebut terlebih dahulu sebelum menghapus kategori."
+                );
         }
 
         $category->delete();

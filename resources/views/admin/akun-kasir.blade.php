@@ -1,184 +1,203 @@
 
 @extends('layouts.panel', ['role' => 'admin', 'active' => 'akun', 'subtitle' => 'Panel Admin'])
 
-@section('title', 'Kelola Akun Kasir — Crave House')
-
-@php
-    $activeCount = $cashiers->where('status', 'active')->count();
-    $inactiveCount = $cashiers->where('status', 'inactive')->count();
-@endphp
+@section('title', 'Akun Kasir — Crave House')
 
 @section('content')
-<div class="space-y-2">
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-            <h1 class="font-display font-bold text-[28px] sm:text-[32.8px] leading-[1.2] tracking-[-0.29px] text-[#69110D]">
-                Kelola Akun Kasir
-            </h1>
-        </div>
+
+<div class="space-y-4">
+
+    {{-- HEADER --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h1 class="font-display font-bold text-[28px] text-[#69110D]">
+            Kelola Akun Kasir
+        </h1>
 
         <a href="{{ route('admin.akun.form') }}"
-           class="ch-btn-primary h-[46px] px-5 inline-flex items-center justify-center gap-2 text-[15px] shrink-0">
-            <img src="{{ asset('assets/figma/b6c2cb77c0bbf813.svg') }}" alt="" class="w-[18px] h-[18px]">
+           class="ch-btn-primary h-[42px] px-5 inline-flex items-center justify-center gap-2 text-[13px] shrink-0">
+            <img src="{{ asset('assets/figma/b6c2cb77c0bbf813.svg') }}" alt="" class="w-4 h-4">
             <span>Tambah Akun Kasir</span>
         </a>
     </div>
 
+    {{-- NOTIFIKASI --}}
     @if (session('success'))
-        <div role="status" class="rounded-[12px] border border-[#166534]/20 bg-[#DCFCE7] px-4 py-3 text-[14.5px] text-[#166534]">
+        <div role="status" class="rounded-[10px] border border-[#166534]/20 bg-[#DCFCE7] px-4 py-3 text-[13px] text-[#166534]">
             {{ session('success') }}
         </div>
     @endif
-</div>
 
-<section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="ch-card p-5">
-        <p class="text-[14px] font-semibold text-[#665C55]">Total Akun Kasir</p>
-        <p class="mt-2 font-display text-[28px] font-bold text-[#69110D]">{{ $cashiers->count() }}</p>
-    </div>
-    <div class="ch-card p-5">
-        <p class="text-[14px] font-semibold text-[#665C55]">Menunggu Persetujuan</p>
-        <p class="mt-2 font-display text-[28px] font-bold text-[#854D0E]">{{ $pendingCount }}</p>
-    </div>
-    <div class="ch-card p-5">
-        <p class="text-[14px] font-semibold text-[#665C55]">Akun Aktif</p>
-        <p class="mt-2 font-display text-[28px] font-bold text-[#166534]">{{ $activeCount }}</p>
-        <p class="mt-1 text-[13px] text-[#665C55]">{{ $inactiveCount }} akun nonaktif</p>
-    </div>
-</section>
-
-<section class="ch-card overflow-hidden">
-    <div class="px-5 py-4 sm:px-6 border-b border-[#E3D8C9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-            <h2 class="font-display font-bold text-[20px] text-[#69110D]">Daftar Akun Kasir</h2>
+    @if (session('error'))
+        <div role="alert" class="rounded-[10px] border border-[#B42318]/20 bg-[#FFEDEA] px-4 py-3 text-[13px] text-[#B42318]">
+            {{ session('error') }}
         </div>
-        <span class="w-fit rounded-full bg-[#FAF0DC] px-3 py-1 text-[13px] font-semibold text-[#665C55]">
-            {{ $cashiers->count() }} akun
-        </span>
-    </div>
-    <form method="GET" action="{{ route('admin.akun') }}" class="flex flex-col gap-3 border-b border-[#E3D8C9] bg-[#FFFCF7] p-4 sm:flex-row sm:items-center">
-        <div class="relative flex-1">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="  Cari nama, email, atau status kasir..."
-                   class="ch-input h-[46px] w-full pl-[44px] pr-4 text-[15px]">
-        </div>
-        <div class="flex gap-2">
-            <button type="submit" class="ch-btn-primary h-[46px] px-5 text-[14.5px]">Cari</button>
-            @if (request()->filled('search'))
-                <a href="{{ route('admin.akun') }}" class="inline-flex h-[46px] items-center rounded-lg border border-[#D8CABC] bg-white px-4 text-[14.5px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]">Reset</a>
-            @endif
-        </div>
-    </form>
+    @endif
 
-    <div class="overflow-x-auto">
-        <table class="w-full min-w-[760px] text-left border-collapse">
-            <thead>
-                <tr class="bg-[#FAF0DC] border-b border-[#E3D8C9] text-[13px] font-semibold tracking-[0.29px] text-[#665C55] uppercase">
-                    <th class="px-5 py-3.5 w-[72px]">No</th>
-                    <th class="px-4 py-3.5">Nama</th>
-                    <th class="px-4 py-3.5">Email</th>
-                    <th class="px-4 py-3.5">Tanggal Daftar</th>
-                    <th class="px-4 py-3.5">Status</th>
-                    <th class="px-5 py-3.5 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="admin-akun-tbody" class="divide-y divide-[#E3D8C9] text-[14.5px] text-[#26211F]">
-                @forelse ($cashiers as $index => $cashier)
-                    <tr class="hover:bg-[#FCF6EA] transition-colors">
-                        <td class="px-5 py-4 text-[#665C55]">{{ $index + 1 }}</td>
-                        <td class="px-4 py-4 font-semibold">{{ $cashier->name }}</td>
-                        <td class="px-4 py-4 text-[#665C55]">{{ $cashier->email }}</td>
-                        <td class="px-4 py-4 whitespace-nowrap text-[#665C55]">
-                            {{ $cashier->created_at?->format('d/m/Y H:i') ?? '-' }}
-                        </td>
-                        <td class="px-4 py-4">
-                            @if ($cashier->status === 'active')
-                                <span class="inline-flex rounded-full bg-[#DCFCE7] px-3 py-1 text-[13px] font-semibold text-[#166534]">Aktif</span>
-                            @elseif ($cashier->status === 'pending')
-                                <span class="inline-flex rounded-full bg-[#FEF3C7] px-3 py-1 text-[13px] font-semibold text-[#854D0E]">Menunggu</span>
-                            @else
-                                <span class="inline-flex rounded-full bg-[#FFEDEA] px-3 py-1 text-[13px] font-semibold text-[#B42318]">Nonaktif</span>
-                            @endif
-                        </td>
-                        <td class="px-5 py-4">
-                            <div class="flex items-center justify-end gap-2">
-                                <button type="button" data-action="detail"
-                                        data-id="{{ $cashier->id }}"
-                                        data-name="{{ $cashier->name }}"
-                                        data-email="{{ $cashier->email }}"
-                                        data-status="{{ $cashier->status }}"
-                                        data-order-count="{{ $cashier->orders_count }}"
-                                        class="rounded-[9px] border border-[#E3D8C9] bg-[#FFFCF7] px-3 py-2 text-[13px] font-semibold hover:bg-[#FAF0DC]">
-                                    Detail
-                                </button>
+    {{-- SEARCH DAN FILTER --}}
+    <section class="ch-card" style="width: 100%; padding: 10px; background: #fff; border-radius: 12px;">
+        <form method="GET" action="{{ route('admin.akun') }}"
+              style="display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%;">
+            <input
+                type="text"
+                name="search"
+                value="{{ $search ?? request('search') }}"
+                placeholder="Cari nama atau email kasir..."
+                style="height: 40px; flex: 1 1 0%; min-width: 0; width: 0; box-sizing: border-box; border: 1px solid #CFC8BD; border-radius: 8px; padding: 0 14px; font-size: 12px; outline: none;"
+            >
 
-                                @if ($cashier->status === 'pending')
-                                    <button type="button" data-action="approve"
+            <select
+                name="status"
+                onchange="this.form.submit()"
+                style="height: 40px; width: 240px; min-width: 240px; flex: 0 0 240px; box-sizing: border-box; border: 1px solid #CFC8BD; border-radius: 8px; background: white; padding: 0 12px; font-size: 12px; color: #665C55;"
+            >
+                <option value="">Semua Status</option>
+                <option value="active" {{ ($status ?? '') === 'active' ? 'selected' : '' }}>Aktif</option>
+                <option value="pending" {{ ($status ?? '') === 'pending' ? 'selected' : '' }}>Menunggu Persetujuan</option>
+                <option value="inactive" {{ ($status ?? '') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+            </select>
+        </form>
+    </section>
+
+    {{-- TABEL AKUN KASIR --}}
+    <section class="ch-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[760px] text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#FAF0DC] border-b border-[#E3D8C9] text-[11px] font-semibold tracking-[0.3px] text-[#665C55] uppercase">
+                        <th class="px-3 py-3 w-[22%]">Nama Kasir</th>
+                        <th class="px-3 py-3 w-[28%]">Email</th>
+                        <th class="px-3 py-3 w-[25%]">Status</th>
+                        <th class="px-3 py-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="admin-akun-tbody" class="divide-y divide-[#E3D8C9] text-[12px] text-[#26211F]">
+
+                    @forelse ($cashiers as $cashier)
+                        <tr class="hover:bg-[#FCF6EA] transition-colors" data-order-count="{{ $cashier->orders_count }}">
+
+                            {{-- NAMA KASIR --}}
+                            <td class="px-3 py-3.5 font-medium">
+                                {{ $cashier->name }}
+                            </td>
+
+                            {{-- EMAIL --}}
+                            <td class="px-3 py-3.5 text-[#665C55]">
+                                {{ $cashier->email }}
+                            </td>
+
+                            {{-- STATUS --}}
+                            <td class="px-3 py-3.5">
+                                @if ($cashier->status === 'active')
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[10px] font-semibold text-[#166534]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+                                        Aktif
+                                    </span>
+                                @elseif ($cashier->status === 'pending')
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-semibold text-[#854D0E]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#D99A16]"></span>
+                                        Menunggu Persetujuan
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FFEDEA] px-2.5 py-1 text-[10px] font-semibold text-[#B42318]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>
+                                        Nonaktif
+                                    </span>
+                                @endif
+                            </td>
+
+                            {{-- AKSI --}}
+                            <td class="px-3 py-3.5">
+                                <div class="flex items-center justify-end gap-2">
+
+                                    @if ($cashier->status === 'pending')
+
+                                        {{-- SETUJUI --}}
+                                        <a
+                                            href="#"
+                                            role="button"
+                                            data-action="approve"
                                             data-name="{{ $cashier->name }}"
                                             data-email="{{ $cashier->email }}"
                                             data-url="{{ route('admin.akun.approve', $cashier) }}"
-                                            class="rounded-[9px] bg-[#DCFCE7] px-3 py-2 text-[13px] font-semibold text-[#166534] hover:bg-[#bbf7d0]">
-                                        Setujui
-                                    </button>
-                                @else
-                                    <button type="button" data-action="toggle"
+                                            style="display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px 12px; border-radius: 8px; background-color: #166534 !important; color: #ffffff !important; font-size: 10px; font-weight: 600; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; position: relative; z-index: 10; cursor: pointer;"
+                                        >
+                                            ♙ Setujui
+                                        </a>
+
+                                        {{-- HAPUS --}}
+                                        <button
+                                            type="button"
+                                            data-action="delete"
+                                            data-name="{{ $cashier->name }}"
+                                            data-url="{{ route('admin.akun.destroy', $cashier) }}"
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#B42318] hover:bg-[#FFEDEA]"
+                                        >
+                                            <span>▤</span>
+                                            Hapus
+                                        </button>
+
+                                    @else
+
+                                        {{-- UBAH --}}
+                                        <a
+                                            href="{{ route('admin.akun.form', ['id' => $cashier->id]) }}"
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]"
+                                        >
+                                            <span>✎</span>
+                                            Ubah
+                                        </a>
+
+                                        {{-- AKTIFKAN / NONAKTIFKAN --}}
+                                        <button
+                                            type="button"
+                                            data-action="toggle"
                                             data-name="{{ $cashier->name }}"
                                             data-status="{{ $cashier->status }}"
                                             data-url="{{ route('admin.akun.toggle', $cashier) }}"
-                                            class="rounded-[9px] border border-[#E3D8C9] bg-[#FFFCF7] px-3 py-2 text-[13px] font-semibold hover:bg-[#FAF0DC]">
-                                        {{ $cashier->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}
-                                    </button>
-                                @endif
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] px-3 py-1.5 text-[10px] font-semibold hover:opacity-80 {{ $cashier->status === 'active' ? 'bg-[#FFF8DF] text-[#80621B]' : 'bg-[#DCFCE7] text-[#166534]' }}"
+                                        >
+                                            @if ($cashier->status === 'active')
+                                                <span>♙</span>
+                                                Nonaktifkan
+                                            @else
+                                                <span>✓</span>
+                                                Aktifkan
+                                            @endif
+                                        </button>
 
-                                <button type="button" data-action="delete"
-                                        data-name="{{ $cashier->name }}"
-                                        data-url="{{ route('admin.akun.destroy', $cashier) }}"
-                                        class="rounded-[9px] border border-[#B42318]/25 bg-[#FFEDEA] px-3 py-2 text-[13px] font-semibold text-[#B42318] hover:bg-[#FAD4CF]">
-                                    Hapus
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-6 py-12 text-center">
-                            <p class="font-semibold text-[#69110D]">Belum ada akun kasir terdaftar</p>
-                            <p class="mt-1 text-[14px] text-[#665C55]">Pendaftaran akun kasir akan muncul di halaman ini.</p>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-5 py-10 text-center">
+                                <p class="font-semibold text-[#69110D]">Belum ada akun kasir terdaftar</p>
+                                <p class="mt-1 text-[12px] text-[#665C55]">
+                                    Coba ubah kata kunci pencarian atau filter status.
+                                </p>
+                            </td>
+                        </tr>
+                    @endforelse
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
 @endsection
 
+{{-- MODAL KONFIRMASI --}}
 @push('modals')
-<x-modal id="detail-akun-modal" maxWidth="max-w-[460px]">
-    <div class="space-y-5">
-        <div class="flex items-start justify-between gap-3">
-            <div>
-                <h3 class="font-display text-[22px] font-bold text-[#69110D]">Detail Akun Kasir</h3>
-            </div>
-            <button type="button" data-modal-close="detail-akun-modal" aria-label="Tutup" class="rounded-[8px] p-1.5 hover:bg-[#FAF0DC]">✕</button>
-        </div>
-        <dl class="space-y-3 rounded-[12px] border border-[#E3D8C9] bg-[#FFFCF7] p-4 text-[14.5px]">
-            <div><dt class="text-[#665C55]">Nama</dt><dd id="detail-akun-name" class="font-semibold"></dd></div>
-            <div><dt class="text-[#665C55]">Email</dt><dd id="detail-akun-email" class="font-semibold"></dd></div>
-            <div><dt class="text-[#665C55]">Status</dt><dd id="detail-akun-status" class="mt-1"></dd></div>
-            <div><dt class="text-[#665C55]">Transaksi</dt><dd id="detail-akun-tx" class="font-semibold">0 Transaksi</dd></div>
-        </dl>
-        <div class="flex justify-end gap-3">
-            <a id="detail-akun-edit-link" href="{{ route('admin.akun.form') }}" class="ch-btn-secondary inline-flex h-[44px] items-center px-5 text-[14px]">Ubah</a>
-            <button type="button" data-modal-close="detail-akun-modal" class="ch-btn-primary h-[44px] px-5 text-[14px]">Tutup</button>
-        </div>
-    </div>
-</x-modal>
 
 <x-modal id="approve-akun-modal" maxWidth="max-w-[440px]">
     <div class="space-y-5">
         <div>
             <h3 class="font-display text-[21px] font-bold text-[#69110D]">Setujui Akun Kasir?</h3>
-            <p id="approve-akun-text" class="mt-2 text-[14.5px] text-[#665C55]"></p>
+            <p id="approve-akun-text" class="mt-2 text-[14px] text-[#665C55]"></p>
         </div>
         <div class="flex justify-end gap-3">
             <button type="button" data-modal-close="approve-akun-modal" class="ch-btn-secondary h-[44px] px-5 text-[14px]">Batal</button>
@@ -191,7 +210,7 @@
     <div class="space-y-5">
         <div>
             <h3 id="toggle-akun-title" class="font-display text-[21px] font-bold text-[#69110D]">Ubah Status Akun?</h3>
-            <p id="toggle-akun-text" class="mt-2 text-[14.5px] text-[#665C55]"></p>
+            <p id="toggle-akun-text" class="mt-2 text-[14px] text-[#665C55]"></p>
         </div>
         <div class="flex justify-end gap-3">
             <button type="button" data-modal-close="toggle-akun-modal" class="ch-btn-secondary h-[44px] px-5 text-[14px]">Batal</button>
@@ -204,7 +223,7 @@
     <div class="space-y-5">
         <div>
             <h3 class="font-display text-[21px] font-bold text-[#69110D]">Hapus Akun Kasir?</h3>
-            <p id="delete-akun-text" class="mt-2 text-[14.5px] text-[#665C55]"></p>
+            <p id="delete-akun-text" class="mt-2 text-[14px] text-[#665C55]"></p>
         </div>
         <div class="flex justify-end gap-3">
             <button type="button" data-modal-close="delete-akun-modal" class="ch-btn-secondary h-[44px] px-5 text-[14px]">Batal</button>
@@ -212,22 +231,22 @@
         </div>
     </div>
 </x-modal>
+
 @endpush
 
+{{-- JAVASCRIPT --}}
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const store = window.CraveStore;
     let targetUrl = null;
 
-    // MEMBUKA MODAL
     function openModal(id) {
         if (store && typeof store.openModal === 'function') {
             store.openModal(id);
         }
     }
 
-    // MENGIRIM AKSI KE DATABASE
     function submitAction(url, method) {
         if (!url) {
             alert('URL aksi tidak ditemukan.');
@@ -250,77 +269,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
         form.appendChild(csrf);
         form.appendChild(methodInput);
-
         document.body.appendChild(form);
         form.submit();
     }
 
-    // BADGE STATUS
-    function statusBadgeHtml(status) {
-        const badges = {
-            active: `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[#DCFCE7] text-[#166534]">
-                    Aktif
-                </span>
-            `,
-            pending: `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[#FEF3C7] text-[#854D0E]">
-                    Menunggu
-                </span>
-            `,
-            inactive: `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[#FFEDEA] text-[#B42318]">
-                    Nonaktif
-                </span>
-            `
-        };
-
-        return badges[status] || badges.inactive;
-    }
-
-    // EVENT TOMBOL AKSI
     document.querySelectorAll('#admin-akun-tbody [data-action]').forEach(button => {
-        button.addEventListener('click', () => {
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+
             const action = button.dataset.action;
-            const id = button.dataset.id;
             const name = button.dataset.name || '';
             const email = button.dataset.email || '';
             const status = button.dataset.status || '';
 
             targetUrl = button.dataset.url || null;
 
-            // DETAIL
-            if (action === 'detail') {
-                document.getElementById('detail-akun-name').textContent = name;
-                document.getElementById('detail-akun-email').textContent = email;
-                document.getElementById('detail-akun-status').innerHTML =
-                    statusBadgeHtml(status);
-
-                document.getElementById('detail-akun-tx').textContent =
-                    `${button.dataset.orderCount || 0} Transaksi`;
-
-                document.getElementById('detail-akun-edit-link').href =
-                    `{{ route('admin.akun.form') }}?id=${encodeURIComponent(id)}`;
-
-                openModal('detail-akun-modal');
-            }
-
-            // SETUJUI
-            else if (action === 'approve') {
+            if (action === 'approve') {
                 document.getElementById('approve-akun-text').textContent =
                     `Setujui akun kasir "${name}" (${email}) agar dapat langsung masuk ke panel kasir?`;
 
                 openModal('approve-akun-modal');
             }
 
-            // AKTIFKAN / NONAKTIFKAN
             else if (action === 'toggle') {
                 const willDeactivate = status === 'active';
 
                 document.getElementById('toggle-akun-title').textContent =
-                    willDeactivate
-                        ? 'Nonaktifkan Akun Kasir?'
-                        : 'Aktifkan Akun Kasir?';
+                    willDeactivate ? 'Nonaktifkan Akun Kasir?' : 'Aktifkan Akun Kasir?';
 
                 document.getElementById('toggle-akun-text').textContent =
                     willDeactivate
@@ -330,7 +305,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 openModal('toggle-akun-modal');
             }
 
-            // HAPUS
             else if (action === 'delete') {
                 document.getElementById('delete-akun-text').textContent =
                     `Apakah Anda yakin ingin menghapus akun kasir "${name}"?`;
@@ -340,23 +314,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // KONFIRMASI SETUJUI
     document.getElementById('confirm-approve-akun-btn')
-        .addEventListener('click', () => {
-            submitAction(targetUrl, 'PATCH');
-        });
+        .addEventListener('click', () => submitAction(targetUrl, 'PATCH'));
 
-    // KONFIRMASI AKTIFKAN / NONAKTIFKAN
     document.getElementById('confirm-toggle-akun-btn')
-        .addEventListener('click', () => {
-            submitAction(targetUrl, 'PATCH');
-        });
+        .addEventListener('click', () => submitAction(targetUrl, 'PATCH'));
 
-    // KONFIRMASI HAPUS
     document.getElementById('confirm-delete-akun-btn')
-        .addEventListener('click', () => {
-            submitAction(targetUrl, 'DELETE');
-        });
+        .addEventListener('click', () => submitAction(targetUrl, 'DELETE'));
 });
 </script>
 @endpush

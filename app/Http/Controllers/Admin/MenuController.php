@@ -22,29 +22,59 @@ class MenuController extends Controller
         '/assets/figma/4b1f5aa26aa4c036.png',
     ];
 
+    /**
+     * Menampilkan daftar menu dengan search dan filter kategori.
+     */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
 
-        $menus = Menu::with('category')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%')
-                        ->orWhereHas('category', function ($query) use ($search): void {
-                            $query->where('name', 'like', '%' . $search . '%');
-                        });
-                });
-            })
+        $search = trim($validated['search'] ?? '');
+        $categoryId = $validated['category'] ?? null;
+
+        $menuQuery = Menu::with('category');
+
+        // Search berdasarkan nama menu
+        if ($search !== '') {
+            $menuQuery->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
+                    ->orWhereHas('category', function ($categoryQuery) use ($search) {
+                        $categoryQuery->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter berdasarkan kategori
+        if ($categoryId) {
+            $menuQuery->where('category_id', $categoryId);
+        }
+
+        // Pagination dan mempertahankan query filter
+        $menus = $menuQuery
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
 
+        // Menyiapkan URL gambar
         $menus->getCollection()->each(function (Menu $menu): void {
-            $menu->setAttribute('image_url', $this->imageUrl($menu->image));
+            $menu->setAttribute(
+                'image_url',
+                $this->imageUrl($menu->image)
+            );
         });
 
-        return view('admin.menu', compact('menus'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.menu', compact(
+            'menus',
+            'categories',
+            'search',
+            'categoryId'
+        ));
     }
 
     public function create(Request $request): View
@@ -109,9 +139,11 @@ class MenuController extends Controller
 
         $oldImage = $menu->image;
         $imagePreset = $validated['image_preset'] ?? null;
+
         $validated['image'] = is_string($newImage)
             ? $newImage
             : ($imagePreset ?? $oldImage);
+
         unset($validated['image_preset']);
 
         try {
@@ -138,6 +170,7 @@ class MenuController extends Controller
     public function destroy(Menu $menu): RedirectResponse
     {
         $image = $menu->image;
+
         $deleted = DB::transaction(function () use ($menu): bool {
             $lockedMenu = Menu::whereKey($menu->id)
                 ->lockForUpdate()
@@ -169,6 +202,8 @@ class MenuController extends Controller
     }
 
     /**
+     * Validasi data menu.
+     *
      * @return array<string, mixed>
      */
     private function validatedMenuData(Request $request): array
@@ -184,9 +219,13 @@ class MenuController extends Controller
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'extensions:jpg,jpeg,png,webp',
-                'max:2048',
+                'max:3072',
             ],
-            'image_preset' => ['nullable', 'string', Rule::in(self::PRESET_IMAGES)],
+            'image_preset' => [
+                'nullable',
+                'string',
+                Rule::in(self::PRESET_IMAGES),
+            ],
         ]);
     }
 

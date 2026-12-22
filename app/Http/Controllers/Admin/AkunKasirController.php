@@ -13,27 +13,65 @@ class AkunKasirController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in([
+                'active',
+                'inactive',
+                'pending',
+            ])],
+        ]);
 
-        $cashiers = User::where('role', 'kasir')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('email', 'like', '%' . $search . '%')
-                        ->orWhere('status', 'like', '%' . $search . '%');
-                });
-            })
+        $search = trim($validated['search'] ?? '');
+        $status = $validated['status'] ?? '';
+
+        // Query utama akun kasir
+        $query = User::where('role', 'kasir');
+
+        // Pencarian berdasarkan nama atau email
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter berdasarkan status
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        // Pagination
+        $cashiers = $query
             ->withCount('orders')
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
-        $pendingCount = $cashiers
+        // Menghitung jumlah seluruh akun tanpa terpengaruh filter
+        $totalCount = User::where('role', 'kasir')->count();
+
+        $activeCount = User::where('role', 'kasir')
+            ->where('status', 'active')
+            ->count();
+
+        $inactiveCount = User::where('role', 'kasir')
+            ->where('status', 'inactive')
+            ->count();
+
+        $pendingCount = User::where('role', 'kasir')
             ->where('status', 'pending')
             ->count();
 
         return view('admin.akun-kasir', compact(
             'cashiers',
-            'pendingCount'
+            'totalCount',
+            'activeCount',
+            'inactiveCount',
+            'pendingCount',
+            'search',
+            'status'
         ));
     }
 
