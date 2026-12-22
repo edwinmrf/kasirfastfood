@@ -75,4 +75,20 @@ class CategoryManagementTest extends TestCase
             ->assertSee('data-action="edit"', false)
             ->assertSee('data-action="delete"', false);
     }
+
+    public function test_delete_category_button_is_not_disabled(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+        $category = Category::factory()->create(['name' => 'Minuman']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kategori'))
+            ->assertOk()
+            ->assertSee('data-menu-count="0"', false)
+            ->assertDontSee('disabled', false);
+    }
 }

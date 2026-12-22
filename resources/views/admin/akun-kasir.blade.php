@@ -51,7 +51,6 @@
     <div class="px-5 py-4 sm:px-6 border-b border-[#E3D8C9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
             <h2 class="font-display font-bold text-[20px] text-[#69110D]">Daftar Akun Kasir</h2>
-            <p class="text-[14px] text-[#665C55] mt-1">Akun baru perlu disetujui sebelum dapat digunakan untuk masuk.</p>
         </div>
         <span class="w-fit rounded-full bg-[#FAF0DC] px-3 py-1 text-[13px] font-semibold text-[#665C55]">
             {{ $cashiers->count() }} akun
@@ -159,7 +158,6 @@
         <div class="flex items-start justify-between gap-3">
             <div>
                 <h3 class="font-display text-[22px] font-bold text-[#69110D]">Detail Akun Kasir</h3>
-                <p class="text-[14px] text-[#665C55]">Informasi akun yang dipilih.</p>
             </div>
             <button type="button" data-modal-close="detail-akun-modal" aria-label="Tutup" class="rounded-[8px] p-1.5 hover:bg-[#FAF0DC]">✕</button>
         </div>

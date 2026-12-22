@@ -77,8 +77,8 @@
                                             data-action="delete"
                                             data-name="{{ $category->name }}"
                                             data-url="{{ route('admin.kategori.destroy', $category) }}"
-                                            @disabled($category->menus_count > 0)
-                                            class="rounded-[9px] border border-[#B42318]/25 bg-[#FFEDEA] px-3 py-2 text-[13px] font-semibold text-[#B42318] enabled:hover:bg-[#FAD4CF] disabled:cursor-not-allowed disabled:opacity-50">
+                                            data-menu-count="{{ $category->menus_count }}"
+                                            class="rounded-[9px] border border-[#B42318]/25 bg-[#FFEDEA] px-3 py-2 text-[13px] font-semibold text-[#B42318] hover:bg-[#FAD4CF]">
                                         Hapus
                                     </button>
                                 </div>
@@ -117,7 +117,7 @@
 <x-modal id="delete-kategori-modal" maxWidth="max-w-[430px]">
     <div class="space-y-5">
         <div>
-            <h3 class="font-display text-[21px] font-bold text-[#69110D]">Hapus Kategori?</h3>
+            <h3 id="delete-kategori-title" class="font-display text-[21px] font-bold text-[#69110D]">Hapus Kategori?</h3>
             <p id="delete-kategori-text" class="mt-2 text-[14.5px] text-[#665C55]"></p>
         </div>
         <div class="flex justify-end gap-3">
@@ -177,8 +177,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (action === 'delete') {
-                document.getElementById('delete-kategori-text').textContent =
-                    `Apakah Anda yakin ingin menghapus kategori "${name}"?`;
+                const menuCount = Number(button.dataset.menuCount || 0);
+                const title = document.getElementById('delete-kategori-title');
+                const text = document.getElementById('delete-kategori-text');
+                const confirmButton = document.getElementById('confirm-delete-kategori-btn');
+
+                if (menuCount > 0) {
+                    title.textContent = 'Kategori Tidak Dapat Dihapus';
+                    text.textContent = `Kategori "${name}" masih digunakan oleh ${menuCount} menu. Hapus atau pindahkan menu tersebut terlebih dahulu.`;
+                    confirmButton.classList.add('hidden');
+                } else {
+                    title.textContent = 'Hapus Kategori?';
+                    text.textContent = `Apakah Anda yakin ingin menghapus kategori "${name}"?`;
+                    confirmButton.classList.remove('hidden');
+                }
                 openModal('delete-kategori-modal');
             }
         });
