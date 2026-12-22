@@ -27,8 +27,6 @@
         <div class="space-y-3">
             <label for="menu-image" class="block text-sm font-semibold text-[#26211F]">Foto Menu</label>
             <img id="image-preview" src="{{ $previewImage }}" alt="Pratinjau foto menu" class="aspect-[4/3] w-full rounded-xl border border-[#E3D8C9] bg-[#FAF0DC] object-cover">
-            <input id="menu-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block w-full text-sm text-[#665C55]">
-            <p class="text-xs text-[#665C55]">JPG, PNG, atau WebP, maksimal 2 MB.</p>
             <div class="grid grid-cols-4 gap-2">
                 @foreach ([
                     '/assets/figma/cd8b1aab245e75a9.png',
@@ -36,11 +34,19 @@
                     '/assets/figma/856f1ba621980e80.png',
                     '/assets/figma/4b1f5aa26aa4c036.png',
                 ] as $preset)
-                    <button type="button" data-preset="{{ $preset }}" aria-label="Pilih foto preset" class="overflow-hidden rounded-lg border border-[#D8CABC] hover:border-[#B50B1A]">
+                    <button type="button" data-preset="{{ $preset }}" aria-label="Pilih foto preset"
+                            class="overflow-hidden rounded-lg border-2 {{ old('image_preset', $imagePreset) === $preset ? 'border-[#B50B1A]' : 'border-[#D8CABC]' }} hover:border-[#B50B1A]">
                         <img src="{{ $preset }}" alt="" class="aspect-square w-full object-cover">
                     </button>
                 @endforeach
             </div>
+            <label for="menu-image" class="flex h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#B8A99A] bg-[#FFFCF7] px-3 text-[13px] font-semibold text-[#26211F] transition-colors hover:border-[#B50B1A] hover:bg-[#FAF0DC]">
+                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4 4 4M5 20h14"/>
+                </svg>
+                <span>Pilih Foto</span>
+            </label>
+            <input id="menu-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
         </div>
 
         <div class="space-y-5">
@@ -93,6 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
             presetInput.value = button.dataset.preset;
             imageInput.value = '';
             preview.src = button.dataset.preset;
+            document.querySelectorAll('[data-preset]').forEach((presetButton) => {
+                presetButton.classList.toggle('border-[#B50B1A]', presetButton === button);
+                presetButton.classList.toggle('border-[#D8CABC]', presetButton !== button);
+            });
         });
     });
 
@@ -101,6 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (file) {
             presetInput.value = '';
             preview.src = URL.createObjectURL(file);
+            document.querySelectorAll('[data-preset]').forEach((presetButton) => {
+                presetButton.classList.remove('border-[#B50B1A]');
+                presetButton.classList.add('border-[#D8CABC]');
+            });
         }
     });
 });

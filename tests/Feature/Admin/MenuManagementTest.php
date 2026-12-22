@@ -137,6 +137,23 @@ class MenuManagementTest extends TestCase
             ->assertSee('menus/existing-image.png');
     }
 
+    public function test_menu_form_keeps_presets_and_adds_upload_option(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.menu.form'))
+            ->assertOk()
+            ->assertSee('data-preset=', false)
+            ->assertSee('name="image"', false)
+            ->assertSee('Pilih Foto')
+            ->assertDontSee('Format JPG atau PNG');
+    }
+
     public function test_replacing_uploaded_menu_image_with_a_preset_removes_the_old_file(): void
     {
         Storage::fake('public');
