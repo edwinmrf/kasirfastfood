@@ -10,60 +10,81 @@ class TransactionController extends Controller
 {
     public function adminIndex(Request $request): View
     {
-        $orders = Order::with('cashier:id,name')
-            ->latest()
-            ->get();
-
-        return view('admin.riwayat', [
-            'craveServerState' => [
-                'transactions' => $orders->map(fn (Order $order): array => [
-                    'code' => $order->order_code,
-                    'date' => $order->created_at->format('Y-m-d'),
-                    'timeLabel' => $order->created_at->format('d/m/Y H:i'),
-                    'cashier' => $order->cashier->name ?? '-',
-                    'orderType' => $order->order_type === 'dine_in'
-                        ? 'Dine In'
-                        : 'Take Away',
-                    'paymentMethod' => $order->payment_method === 'cash'
-                        ? 'Tunai'
-                        : 'Non-tunai',
-                    'total' => $order->total_price,
-                ])->all(),
-            ],
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'date' => ['nullable', 'date'],
+            'payment_method' => ['nullable', 'in:cash,non_cash'],
         ]);
+
+        $search = trim($validated['search'] ?? '');
+        $date = $validated['date'] ?? '';
+        $paymentMethod = $validated['payment_method'] ?? '';
+
+        $query = Order::with('cashier:id,name')->latest();
+
+        if ($search !== '') {
+            $query->where('order_code', 'like', '%' . $search . '%');
+        }
+
+        if ($date !== '') {
+            $query->whereDate('created_at', $date);
+        }
+
+        if ($paymentMethod !== '') {
+            $query->where('payment_method', $paymentMethod);
+        }
+
+        $orders = $query->paginate(10)->withQueryString();
+
+        return view('admin.riwayat', compact(
+            'orders',
+            'search',
+            'date',
+            'paymentMethod'
+        ));
     }
 
     public function cashierIndex(Request $request): View
     {
-        $orders = Order::with(['cashier:id,name', 'details'])
-            ->whereBelongsTo($request->user(), 'cashier')
-            ->latest()
-            ->get();
-
-        return view('kasir.riwayat', [
-            'craveServerState' => [
-                'transactions' => $orders->map(fn (Order $order): array => [
-                    'code' => $order->order_code,
-                    'date' => $order->created_at->format('Y-m-d'),
-                    'timeLabel' => $order->created_at->format('d/m/Y H:i'),
-                    'cashier' => $order->cashier->name,
-                    'orderType' => $order->order_type === 'dine_in' ? 'Dine In' : 'Take Away',
-                    'customerName' => $order->customer_name ?? '',
-                    'paymentMethod' => $order->payment_method === 'cash' ? 'Tunai' : 'Non-tunai',
-                    'total' => $order->total_price,
-                    'paid' => $order->paid_amount,
-                    'change' => $order->change_amount,
-                    'status' => 'Selesai',
-                    'items' => $order->details->map(fn ($detail): array => [
-                        'menuId' => $detail->menu_id,
-                        'name' => $detail->menu_name,
-                        'price' => $detail->unit_price,
-                        'qty' => $detail->quantity,
-                        'note' => $detail->note ?? '',
-                    ])->all(),
-                ])->all(),
-            ],
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'date' => ['nullable', 'date'],
+            'payment_method' => ['nullable', 'in:cash,non_cash'],
         ]);
+
+        $search = trim($validated['search'] ?? '');
+        $date = $validated['date'] ?? '';
+        $paymentMethod = $validated['payment_method'] ?? '';
+
+        $query = Order::with('cashier:id,name')
+            ->whereBelongsTo($request->user(), 'cashier')
+            ->latest();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search): void {
+                $q->where('order_code', 'like', '%' . $search . '%')
+                    ->orWhere('customer_name', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($date !== '') {
+            $query->whereDate('created_at', $date);
+        }
+
+        if ($paymentMethod !== '') {
+            $query->where('payment_method', $paymentMethod);
+        }
+
+        $totalAmount = (clone $query)->sum('total_price');
+        $orders = $query->paginate(10)->withQueryString();
+
+        return view('kasir.riwayat', compact(
+            'orders',
+            'totalAmount',
+            'search',
+            'date',
+            'paymentMethod'
+        ));
     }
 
     public function show(Order $order): View

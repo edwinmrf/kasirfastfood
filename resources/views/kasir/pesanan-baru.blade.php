@@ -24,12 +24,19 @@
 
         {{-- Search & Category --}}
         <div class="ch-card p-4 space-y-3.5">
-            <div class="relative">
-                <img src="{{ asset('assets/figma/e350b4f88b8cb0f8.svg') }}" alt=""
-                     class="w-[19px] h-[19px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                <input id="pos-menu-search" type="search"
-                       placeholder="Cari menu burger, snack, atau minuman..."
-                       class="ch-input w-full h-[46px] pl-11 pr-4 text-[15px]">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1 min-w-0">
+                    <img src="{{ asset('assets/figma/e350b4f88b8cb0f8.svg') }}" alt=""
+                         class="w-[19px] h-[19px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <input id="pos-menu-search" type="search"
+                           placeholder="Cari menu burger, snack, atau minuman..."
+                           class="ch-input w-full h-[46px] pl-11 pr-4 text-[15px]">
+                </div>
+                <button id="pos-filter-reset" type="button"
+                        class="ch-btn-secondary h-[46px] px-4 inline-flex items-center justify-center gap-2 text-[14px] shrink-0 cursor-pointer">
+                    <span>↻</span>
+                    <span>Reset</span>
+                </button>
             </div>
 
             <div id="pos-category-pills" class="flex flex-wrap items-center gap-2"></div>
@@ -185,6 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let noteTargetMenuId = null;
 
     const searchInput = document.getElementById('pos-menu-search');
+    const resetFilterBtn = document.getElementById('pos-filter-reset');
     const pillsWrap = document.getElementById('pos-category-pills');
     const menuGrid = document.getElementById('pos-menu-grid');
     const cartWrap = document.getElementById('cart-items-container');
@@ -416,8 +424,53 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
+    function syncCartWithMenus(state) {
+        if (!Array.isArray(state.cart.items) || state.cart.items.length === 0) {
+            return;
+        }
+
+        const menuMap = new Map(state.menus.map((m) => [Number(m.id), m]));
+        const nextItems = [];
+        let changed = false;
+        let removedCount = 0;
+
+        state.cart.items.forEach((it) => {
+            const latest = menuMap.get(Number(it.menuId));
+
+            if (!latest || !latest.available) {
+                removedCount += 1;
+                changed = true;
+                return;
+            }
+
+            if (it.name !== latest.name || Number(it.price) !== Number(latest.price)) {
+                it.name = latest.name;
+                it.price = latest.price;
+                changed = true;
+            }
+
+            nextItems.push(it);
+        });
+
+        if (changed) {
+            state.cart.items = nextItems;
+            store.save(state);
+
+            if (removedCount > 0 && window.chSwal) {
+                window.chSwal.fire({
+                    icon: 'info',
+                    iconColor: '#854D0E',
+                    title: 'Keranjang Diperbarui',
+                    text: `${removedCount} item di keranjang dihapus karena menu sudah tidak tersedia atau dihapus admin.`,
+                    confirmButtonText: 'OK',
+                });
+            }
+        }
+    }
+
     function renderAll() {
         const state = store.load();
+        syncCartWithMenus(state);
 
         renderCategoryPills(state);
         renderMenus(state);
@@ -436,6 +489,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Menu Search
     searchInput.addEventListener('input', () => {
         renderMenus(store.load());
+    });
+
+    resetFilterBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        activeCategory = 'all';
+        renderAll();
     });
 
     // Add Menu to Cart

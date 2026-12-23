@@ -9,6 +9,7 @@
 
     @fonts
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="auth-page">
 
@@ -106,10 +107,6 @@
                 <a href="{{ url('/register') }}">Daftar di sini</a>
             </p>
 
-            <div class="auth-extra">
-                <a href="#" onclick="return false;">Pratinjau pesan error login</a>
-            </div>
-
         </div>
     </main>
 
@@ -126,6 +123,22 @@
         button.setAttribute('aria-label', isVisible ? button.dataset.hideLabel : button.dataset.showLabel);
     }
 </script>
+@if (session('success'))
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        window.Swal?.fire({
+            icon: 'success',
+            iconColor: '#166534',
+            title: 'Berhasil',
+            text: @json(session('success')),
+            background: '#FFFCF7',
+            color: '#26211F',
+            confirmButtonColor: '#B50B1A',
+            confirmButtonText: 'OK',
+        });
+    });
+</script>
+@endif
 
 </body>
 </html>

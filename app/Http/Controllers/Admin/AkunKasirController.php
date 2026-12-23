@@ -49,27 +49,8 @@ class AkunKasirController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Menghitung jumlah seluruh akun tanpa terpengaruh filter
-        $totalCount = User::where('role', 'kasir')->count();
-
-        $activeCount = User::where('role', 'kasir')
-            ->where('status', 'active')
-            ->count();
-
-        $inactiveCount = User::where('role', 'kasir')
-            ->where('status', 'inactive')
-            ->count();
-
-        $pendingCount = User::where('role', 'kasir')
-            ->where('status', 'pending')
-            ->count();
-
         return view('admin.akun-kasir', compact(
             'cashiers',
-            'totalCount',
-            'activeCount',
-            'inactiveCount',
-            'pendingCount',
             'search',
             'status'
         ));

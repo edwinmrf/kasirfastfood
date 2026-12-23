@@ -1,4 +1,3 @@
-
 @extends('layouts.panel', ['role' => 'admin', 'active' => 'riwayat', 'subtitle' => 'Panel Admin'])
 
 @section('title', 'Riwayat Transaksi — Crave House')
@@ -28,57 +27,43 @@
 @endif
 
 {{-- CARD SEARCH DAN FILTER --}}
-<section
-    class="mb-3"
-    style="
-        display: block;
-        width: 100%;
-        background: #FFFCF7 !important;
-        border: 1px solid #E3D8C9 !important;
-        border-radius: 12px;
-        padding: 14px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    "
->
-    <div
-        style="display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(150px, 0.9fr) minmax(165px, 1fr) auto; gap: 12px; align-items: center;"
-    >
-        {{-- Search kode pesanan --}}
+<section class="ch-card p-3.5">
+    <form method="GET" action="{{ route('admin.riwayat') }}" class="grid grid-cols-1 md:grid-cols-[minmax(0,2.2fr)_minmax(150px,0.9fr)_minmax(165px,1fr)_auto] gap-3 items-center">
         <input
-            id="admin-rw-search"
             type="search"
+            name="search"
+            value="{{ $search }}"
             placeholder="Cari kode pesanan (mis. CH-000001)..."
             class="h-[42px] w-full min-w-0 rounded-lg border border-[#D8CABC] bg-white px-4 text-sm text-[#3A2D25] placeholder:text-[#94877B] focus:border-[#A51D24] focus:outline-none"
         >
 
-        {{-- Filter tanggal --}}
         <input
-            id="admin-rw-date"
             type="date"
+            name="date"
+            value="{{ $date }}"
             aria-label="Filter tanggal"
+            onchange="this.form.submit()"
             class="h-[42px] w-full min-w-0 rounded-lg border border-[#D8CABC] bg-white px-3 text-sm text-[#3A2D25] focus:border-[#A51D24] focus:outline-none"
         >
 
-        {{-- Filter pembayaran --}}
         <select
-            id="admin-rw-pay"
+            name="payment_method"
+            onchange="this.form.submit()"
             class="h-[42px] w-full min-w-0 rounded-lg border border-[#D8CABC] bg-white px-3 text-sm text-[#3A2D25] focus:border-[#A51D24] focus:outline-none cursor-pointer"
         >
-            <option value="all">Semua Pembayaran</option>
-            <option value="Tunai">Tunai</option>
-            <option value="Non-tunai">Non-tunai</option>
+            <option value="">Semua Pembayaran</option>
+            <option value="cash" @selected($paymentMethod === 'cash')>Tunai</option>
+            <option value="non_cash" @selected($paymentMethod === 'non_cash')>Non-tunai</option>
         </select>
 
-        {{-- Reset --}}
-        <button
-            id="admin-rw-reset"
-            type="button"
-            class="h-[42px] rounded-lg border border-[#D8CABC] bg-white px-4 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#69110D] hover:bg-[#FAF0DC] whitespace-nowrap cursor-pointer"
+        <a
+            href="{{ route('admin.riwayat') }}"
+            class="h-[42px] rounded-lg border border-[#D8CABC] bg-white px-4 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#69110D] hover:bg-[#FAF0DC] whitespace-nowrap"
         >
             <span>↻</span>
             <span>Reset</span>
-        </button>
-    </div>
+        </a>
+    </form>
 </section>
 
 {{-- TABEL TRANSAKSI --}}
@@ -97,128 +82,92 @@
                 </tr>
             </thead>
 
-            <tbody
-                id="admin-rw-tbody"
-                class="divide-y divide-[#E3D8C9] text-sm"
-            ></tbody>
+            <tbody class="divide-y divide-[#E3D8C9] text-sm">
+                @forelse ($orders as $order)
+                    <tr class="hover:bg-[#FCF6EA]">
+                        <td class="px-3 py-3.5 font-semibold text-[#69110D]">
+                            {{ $order->order_code }}
+                        </td>
+
+                        <td class="px-3 py-3.5 whitespace-nowrap text-[#665C55]">
+                            {{ $order->created_at->format('d/m/Y H:i') }}
+                        </td>
+
+                        <td class="px-3 py-3.5">
+                            {{ $order->cashier->name ?? '-' }}
+                        </td>
+
+                        <td class="px-3 py-3.5">
+                            {{ $order->order_type === 'dine_in' ? 'Dine In' : 'Take Away' }}
+                        </td>
+
+                        <td class="px-3 py-3.5">
+                            @if ($order->payment_method === 'cash')
+                                <span class="inline-flex items-center rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#166534]">Tunai</span>
+                            @else
+                                <span class="inline-flex items-center rounded-full bg-[#FFEEDB] px-3 py-1 text-xs font-semibold text-[#442C00]">Non-tunai</span>
+                            @endif
+                        </td>
+
+                        <td class="px-3 py-3.5 text-right font-semibold whitespace-nowrap">
+                            Rp{{ number_format($order->total_price, 0, ',', '.') }}
+                        </td>
+
+                        <td class="px-3 py-3.5">
+                            <div class="flex justify-end gap-2">
+                                <a
+                                    href="{{ route('transaksi.detail', ['order' => $order->order_code]) }}"
+                                    class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]"
+                                >
+                                    Detail
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-[#665C55]">
+                            Tidak ada transaksi yang sesuai.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
         </table>
+    </div>
+
+    {{-- PAGINATION --}}
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E3D8C9] px-4 py-3">
+        <p class="text-xs text-[#665C55]">
+            Menampilkan {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} dari {{ $orders->total() }} transaksi
+        </p>
+
+        @if ($orders->hasPages())
+            <div class="flex items-center gap-2">
+                @if ($orders->onFirstPage())
+                    <span class="rounded-lg border border-[#E3D8C9] px-3 py-2 text-xs text-gray-400">Sebelumnya</span>
+                @else
+                    <a href="{{ $orders->previousPageUrl() }}"
+                       class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">Sebelumnya</a>
+                @endif
+
+                @for ($page = 1; $page <= $orders->lastPage(); $page++)
+                    @if ($page == $orders->currentPage())
+                        <span class="rounded-lg bg-[#B5121B] px-3 py-2 text-xs font-semibold text-white">{{ $page }}</span>
+                    @else
+                        <a href="{{ $orders->url($page) }}"
+                           class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">{{ $page }}</a>
+                    @endif
+                @endfor
+
+                @if ($orders->hasMorePages())
+                    <a href="{{ $orders->nextPageUrl() }}"
+                       class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">Berikutnya</a>
+                @else
+                    <span class="rounded-lg border border-[#E3D8C9] px-3 py-2 text-xs text-gray-400">Berikutnya</span>
+                @endif
+            </div>
+        @endif
     </div>
 </section>
 
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const state = @json($craveServerState);
-
-    const searchEl = document.getElementById('admin-rw-search');
-    const dateEl = document.getElementById('admin-rw-date');
-    const payEl = document.getElementById('admin-rw-pay');
-    const tbody = document.getElementById('admin-rw-tbody');
-    const resetEl = document.getElementById('admin-rw-reset');
-
-    function escapeHtml(value) {
-        return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        })[char]);
-    }
-
-    function formatRp(value) {
-        return 'Rp' + new Intl.NumberFormat('id-ID').format(
-            Number(value) || 0
-        );
-    }
-
-    function render() {
-        const q = searchEl.value.trim().toLowerCase();
-        const d = dateEl.value;
-        const p = payEl.value;
-
-        const list = [...(state.transactions || [])]
-            .reverse()
-            .filter((tx) => {
-                const matchQ = (tx.code || '').toLowerCase().includes(q);
-                const matchD = !d || tx.date === d;
-                const matchP = p === 'all' || tx.paymentMethod === p;
-
-                return matchQ && matchD && matchP;
-            });
-
-        if (list.length === 0) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="px-5 py-12 text-center text-[#665C55]">
-                        Tidak ada transaksi yang sesuai.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        tbody.innerHTML = list.map((tx) => {
-            const payBadge = tx.paymentMethod === 'Tunai'
-                ? `<span class="inline-flex items-center rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#166534]">Tunai</span>`
-                : `<span class="inline-flex items-center rounded-full bg-[#FFEEDB] px-3 py-1 text-xs font-semibold text-[#442C00]">Non-tunai</span>`;
-
-            return `
-                <tr class="hover:bg-[#FCF6EA]">
-                    <td class="px-3 py-3.5 font-semibold text-[#69110D]">
-                        ${escapeHtml(tx.code)}
-                    </td>
-
-                    <td class="px-3 py-3.5 whitespace-nowrap text-[#665C55]">
-                        ${escapeHtml(tx.timeLabel)}
-                    </td>
-
-                    <td class="px-3 py-3.5">
-                        ${escapeHtml(tx.cashier)}
-                    </td>
-
-                    <td class="px-3 py-3.5">
-                        ${escapeHtml(tx.orderType)}
-                    </td>
-
-                    <td class="px-3 py-3.5">
-                        ${payBadge}
-                    </td>
-
-                    <td class="px-3 py-3.5 text-right font-semibold whitespace-nowrap">
-                        ${formatRp(tx.total)}
-                    </td>
-
-                    <td class="px-3 py-3.5">
-                        <div class="flex justify-end gap-2">
-                            <a
-                                href="/transaksi/${encodeURIComponent(tx.code)}"
-                                class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]"
-                            >
-                                Detail
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    [searchEl, dateEl, payEl].forEach((el) => {
-        el.addEventListener('input', render);
-        el.addEventListener('change', render);
-    });
-
-    resetEl.addEventListener('click', () => {
-        searchEl.value = '';
-        dateEl.value = '';
-        payEl.value = 'all';
-        render();
-    });
-
-    render();
-});
-</script>
-@endpush

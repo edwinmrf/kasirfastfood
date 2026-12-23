@@ -55,6 +55,13 @@
                 <option value="pending" {{ ($status ?? '') === 'pending' ? 'selected' : '' }}>Menunggu Persetujuan</option>
                 <option value="inactive" {{ ($status ?? '') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
             </select>
+
+            @if (($search ?? '') !== '' || ($status ?? '') !== '')
+                <a href="{{ route('admin.akun') }}"
+                   class="inline-flex h-[40px] shrink-0 items-center justify-center rounded-lg border border-[#D8CABC] bg-white px-4 text-xs font-semibold text-[#69110D] hover:bg-[#FAF0DC]">
+                    Reset
+                </a>
+            @endif
         </form>
     </section>
 
@@ -113,17 +120,16 @@
                                     @if ($cashier->status === 'pending')
 
                                         {{-- SETUJUI --}}
-                                        <a
-                                            href="#"
-                                            role="button"
+                                        <button
+                                            type="button"
                                             data-action="approve"
                                             data-name="{{ $cashier->name }}"
                                             data-email="{{ $cashier->email }}"
                                             data-url="{{ route('admin.akun.approve', $cashier) }}"
-                                            style="display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px 12px; border-radius: 8px; background-color: #166534 !important; color: #ffffff !important; font-size: 14px; font-weight: 600; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; position: relative; z-index: 10; cursor: pointer;"
+                                            class="inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[#166534] px-3 py-1.5 text-[14px] font-semibold text-white hover:bg-[#14532D] cursor-pointer"
                                         >
                                             ♙ Setujui
-                                        </a>
+                                        </button>
 
                                         {{-- HAPUS --}}
                                         <button
@@ -184,6 +190,40 @@
 
                 </tbody>
             </table>
+        </div>
+
+        {{-- PAGINATION --}}
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E3D8C9] px-4 py-3">
+            <p class="text-xs text-[#665C55]">
+                Menampilkan {{ $cashiers->firstItem() ?? 0 }}–{{ $cashiers->lastItem() ?? 0 }} dari {{ $cashiers->total() }} akun kasir
+            </p>
+
+            @if ($cashiers->hasPages())
+                <div class="flex items-center gap-2">
+                    @if ($cashiers->onFirstPage())
+                        <span class="rounded-lg border border-[#E3D8C9] px-3 py-2 text-xs text-gray-400">Sebelumnya</span>
+                    @else
+                        <a href="{{ $cashiers->previousPageUrl() }}"
+                           class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">Sebelumnya</a>
+                    @endif
+
+                    @for ($page = 1; $page <= $cashiers->lastPage(); $page++)
+                        @if ($page == $cashiers->currentPage())
+                            <span class="rounded-lg bg-[#B5121B] px-3 py-2 text-xs font-semibold text-white">{{ $page }}</span>
+                        @else
+                            <a href="{{ $cashiers->url($page) }}"
+                               class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">{{ $page }}</a>
+                        @endif
+                    @endfor
+
+                    @if ($cashiers->hasMorePages())
+                        <a href="{{ $cashiers->nextPageUrl() }}"
+                           class="rounded-lg border border-[#D8CABC] px-3 py-2 text-xs text-[#665C55] hover:bg-[#FAF0DC]">Berikutnya</a>
+                    @else
+                        <span class="rounded-lg border border-[#E3D8C9] px-3 py-2 text-xs text-gray-400">Berikutnya</span>
+                    @endif
+                </div>
+            @endif
         </div>
     </section>
 

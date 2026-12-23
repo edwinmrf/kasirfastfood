@@ -65,7 +65,14 @@
                 </p>
             </section>
 
-            <a id="err-workspace-link" href="{{ route('admin.dashboard') }}" class="ch-btn-primary w-full h-[51.5px] flex items-center justify-center gap-2.5 text-[16.4px]">
+            @php
+                $workspaceHref = match (auth()->user()?->role) {
+                    'kasir' => route('kasir.dashboard'),
+                    'admin' => route('admin.dashboard'),
+                    default => route('login'),
+                };
+            @endphp
+            <a id="err-workspace-link" href="{{ $workspaceHref }}" class="ch-btn-primary w-full h-[51.5px] flex items-center justify-center gap-2.5 text-[16.4px]">
                 <img src="{{ asset('assets/figma/2322caab2d118f6b.svg') }}" alt="" class="w-[21px] h-[21px]">
                 <span>Kembali ke Workspace</span>
             </a>
@@ -99,12 +106,6 @@ document.addEventListener('DOMContentLoaded', () => {
             desc: 'Sistem mengalami kendala sementara. Silakan muat ulang atau kembali ke halaman utama.',
         },
     };
-
-    const state = window.CraveStore.load();
-    const workspaceLink = document.getElementById('err-workspace-link');
-    workspaceLink.href = state.currentUser?.role === 'kasir'
-        ? @json(route('kasir.dashboard'))
-        : @json(route('admin.dashboard'));
 
     const badgeEl = document.getElementById('err-badge');
     const badgeText = document.getElementById('err-badge-text');

@@ -68,6 +68,13 @@
                 </option>
             @endforeach
         </select>
+
+        @if (($search ?? '') !== '' || ! empty($categoryId))
+            <a href="{{ route('admin.menu') }}"
+               class="inline-flex h-[40px] shrink-0 items-center justify-center rounded-lg border border-[#D8CABC] bg-white px-4 text-xs font-semibold text-[#69110D] hover:bg-[#FAF0DC]">
+                Reset
+            </a>
+        @endif
     </form>
 </section>
 
@@ -140,14 +147,15 @@
                                 <form
                                     method="POST"
                                     action="{{ route('admin.menu.destroy', $menu) }}"
-                                    onsubmit="return confirm('Hapus menu {{ $menu->name }}?')"
+                                    data-delete-menu-form
+                                    data-menu-name="{{ $menu->name }}"
                                 >
                                     @csrf
                                     @method('DELETE')
 
                                     <button
                                         type="submit"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-[14px] font-semibold text-red-700 hover:bg-red-50"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-[14px] font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
                                     >
                                         ▤ Hapus
                                     </button>
@@ -225,3 +233,37 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-delete-menu-form]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const menuName = form.dataset.menuName || '';
+
+            if (!window.chSwal) {
+                if (confirm(`Hapus menu "${menuName}"?`)) {
+                    form.submit();
+                }
+                return;
+            }
+
+            window.chSwal.fire({
+                icon: 'warning',
+                iconColor: '#B50B1A',
+                title: 'Hapus Menu?',
+                text: `Apakah Anda yakin ingin menghapus menu "${menuName}"?`,
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endpush

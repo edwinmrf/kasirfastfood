@@ -27,8 +27,15 @@ return new class extends Migration
     // Menghapus kedua kolom jika migration dibatalkan
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'is_active']);
-        });
+        $columns = array_values(array_filter(
+            ['role', 'is_active'],
+            fn (string $column): bool => Schema::hasColumn('users', $column)
+        ));
+
+        if ($columns !== []) {
+            Schema::table('users', function (Blueprint $table) use ($columns) {
+                $table->dropColumn($columns);
+            });
+        }
     }
 };

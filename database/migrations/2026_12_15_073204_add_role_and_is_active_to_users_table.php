@@ -24,7 +24,7 @@ return new class extends Migration
 
         // Jadikan akun admin aktif.
         DB::table('users')
-            ->where('email', 'admin@cravehouse.com')
+            ->where('email', config('app.admin_seed.email'))
             ->update([
                 'role' => 'admin',
                 'is_active' => true,
