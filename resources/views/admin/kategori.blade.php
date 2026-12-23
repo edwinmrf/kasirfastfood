@@ -5,6 +5,8 @@
 
 @section('content')
 
+<h1 class="font-display font-bold text-[28px] text-[#69110D]">Kelola Kategori</h1>
+
 <style>
     .kategori-page {
         width: 100%;
@@ -301,6 +303,7 @@
 
                     <thead>
                         <tr>
+                            <th style="width:72px;">No</th>
                             <th>Nama Kategori</th>
                             <th>Jumlah Menu</th>
                             <th style="text-align:right;">Aksi</th>
@@ -312,6 +315,8 @@
                         @forelse ($categories as $category)
 
                             <tr>
+
+                                <td>{{ $loop->iteration }}</td>
 
                                 {{-- NAMA KATEGORI --}}
                                 <td>
@@ -337,7 +342,7 @@
                                 </td>
 
                                 {{-- JUMLAH MENU --}}
-                                <td class="text-[#665C55]">
+                                <td class="text-[#665C55]" data-menu-count="{{ $category->menus_count }}">
                                     {{ $category->menus_count }} menu
                                 </td>
 
@@ -349,6 +354,7 @@
                                         <button
                                             type="button"
                                             class="kategori-btn kategori-btn-edit"
+                                            data-action="edit"
                                             data-edit-category
                                             data-category-name="{{ $category->name }}"
                                             data-form-id="edit-category-{{ $category->id }}"
@@ -368,6 +374,7 @@
                                             <button
                                                 type="submit"
                                                 class="kategori-btn kategori-btn-delete"
+                                                data-action="delete"
                                             >
                                                 <span>▤</span>
                                                 Hapus
@@ -383,7 +390,7 @@
 
                             <tr>
                                 <td
-                                    colspan="3"
+                                    colspan="4"
                                     style="text-align:center; padding:35px 15px; color:#665C55;"
                                 >
                                     Belum ada kategori.

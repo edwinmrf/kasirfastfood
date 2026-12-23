@@ -10,7 +10,7 @@
     {{-- HEADER --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h1 class="font-display font-bold text-[28px] text-[#69110D]">
-            Akun Kasir
+            Kelola Akun Kasir
         </h1>
 
         <a href="{{ route('admin.akun.form') }}"
@@ -74,7 +74,7 @@
                 <tbody id="admin-akun-tbody" class="divide-y divide-[#E3D8C9] text-[12px] text-[#26211F]">
 
                     @forelse ($cashiers as $cashier)
-                        <tr class="hover:bg-[#FCF6EA] transition-colors">
+                        <tr class="hover:bg-[#FCF6EA] transition-colors" data-order-count="{{ $cashier->orders_count }}">
 
                             {{-- NAMA KASIR --}}
                             <td class="px-3 py-3.5 font-medium">
@@ -174,7 +174,7 @@
                     @empty
                         <tr>
                             <td colspan="4" class="px-5 py-10 text-center">
-                                <p class="font-semibold text-[#69110D]">Akun kasir tidak ditemukan</p>
+                                <p class="font-semibold text-[#69110D]">Belum ada akun kasir terdaftar</p>
                                 <p class="mt-1 text-[12px] text-[#665C55]">
                                     Coba ubah kata kunci pencarian atau filter status.
                                 </p>

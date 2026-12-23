@@ -90,6 +90,32 @@ class MenuManagementTest extends TestCase
             ->assertSee('Saved Category');
     }
 
+    public function test_admin_can_search_menu_by_name_category_or_description(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+        $category = Category::factory()->create(['name' => 'Burger']);
+        Menu::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Classic Burger',
+            'description' => 'Daging sapi',
+        ]);
+        Menu::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'Cheese Fries',
+            'description' => 'Kentang keju',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.menu', ['search' => 'Daging sapi']))
+            ->assertOk()
+            ->assertSee('Classic Burger')
+            ->assertDontSee('Cheese Fries');
+    }
+
     public function test_edit_menu_form_is_prefilled_from_database(): void
     {
         $admin = User::factory()->create([
@@ -109,6 +135,23 @@ class MenuManagementTest extends TestCase
             ->assertOk()
             ->assertSee('value="Editable Menu"', false)
             ->assertSee('menus/existing-image.png');
+    }
+
+    public function test_menu_form_keeps_presets_and_adds_upload_option(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.menu.form'))
+            ->assertOk()
+            ->assertSee('data-preset=', false)
+            ->assertSee('name="image"', false)
+            ->assertSee('Pilih Foto')
+            ->assertDontSee('Format JPG atau PNG');
     }
 
     public function test_replacing_uploaded_menu_image_with_a_preset_removes_the_old_file(): void

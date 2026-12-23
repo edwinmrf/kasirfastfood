@@ -50,38 +50,14 @@ export const CraveStore = {
         return state;
     },
 
-    reset() {
-        const fresh = clone(DEFAULT_STATE);
-        this.save(fresh);
-        return fresh;
-    },
-
     formatRp(amount) {
         const num = Math.round(Number(amount) || 0);
         return 'Rp' + num.toLocaleString('id-ID');
     },
 
-    formatNumber(amount) {
-        const num = Math.round(Number(amount) || 0);
-        return num.toLocaleString('id-ID');
-    },
-
     categoryName(state, categoryId) {
         const found = state.categories.find((c) => Number(c.id) === Number(categoryId));
         return found ? found.name : 'Tanpa Kategori';
-    },
-
-    nextId(list) {
-        return list.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
-    },
-
-    nextTransactionCode(state) {
-        let maxNum = 0;
-        for (const tx of state.transactions) {
-            const m = String(tx.code).match(/CH-(\d+)/);
-            if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-        }
-        return 'CH-' + String(maxNum + 1).padStart(6, '0');
     },
 
     escapeHtml(str) {

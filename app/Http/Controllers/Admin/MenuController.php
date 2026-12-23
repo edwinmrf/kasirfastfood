@@ -39,7 +39,13 @@ class MenuController extends Controller
 
         // Search berdasarkan nama menu
         if ($search !== '') {
-            $menuQuery->where('name', 'like', '%' . $search . '%');
+            $menuQuery->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
+                    ->orWhereHas('category', function ($categoryQuery) use ($search) {
+                        $categoryQuery->where('name', 'like', '%' . $search . '%');
+                    });
+            });
         }
 
         // Filter berdasarkan kategori

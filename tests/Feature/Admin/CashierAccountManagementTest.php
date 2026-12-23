@@ -106,4 +106,33 @@ class CashierAccountManagementTest extends TestCase
             ->assertOk()
             ->assertSee('data-order-count="1"', false);
     }
+
+    public function test_admin_can_search_cashier_by_name_or_email(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+        User::factory()->create([
+            'role' => 'kasir',
+            'name' => 'Raka Pratama',
+            'email' => 'raka@example.test',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+        User::factory()->create([
+            'role' => 'kasir',
+            'name' => 'Sinta Dewi',
+            'email' => 'sinta@example.test',
+            'is_active' => true,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.akun', ['search' => 'raka@']))
+            ->assertOk()
+            ->assertSee('Raka Pratama')
+            ->assertDontSee('Sinta Dewi');
+    }
 }
