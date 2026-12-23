@@ -63,7 +63,7 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[760px] text-left border-collapse">
                 <thead>
-                    <tr class="bg-[#FAF0DC] border-b border-[#E3D8C9] text-[11px] font-semibold tracking-[0.3px] text-[#665C55] uppercase">
+                    <tr class="bg-[#FAF0DC] border-b border-[#E3D8C9] text-[13px] font-semibold tracking-[0.3px] text-[#665C55] uppercase">
                         <th class="px-3 py-3 w-[22%]">Nama Kasir</th>
                         <th class="px-3 py-3 w-[28%]">Email</th>
                         <th class="px-3 py-3 w-[25%]">Status</th>
@@ -71,7 +71,7 @@
                     </tr>
                 </thead>
 
-                <tbody id="admin-akun-tbody" class="divide-y divide-[#E3D8C9] text-[12px] text-[#26211F]">
+                <tbody id="admin-akun-tbody" class="divide-y divide-[#E3D8C9] text-[14px] text-[#26211F]">
 
                     @forelse ($cashiers as $cashier)
                         <tr class="hover:bg-[#FCF6EA] transition-colors" data-order-count="{{ $cashier->orders_count }}">
@@ -89,17 +89,17 @@
                             {{-- STATUS --}}
                             <td class="px-3 py-3.5">
                                 @if ($cashier->status === 'active')
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[10px] font-semibold text-[#166534]">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#166534]">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
                                         Aktif
                                     </span>
                                 @elseif ($cashier->status === 'pending')
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-semibold text-[#854D0E]">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-1 text-xs font-semibold text-[#854D0E]">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#D99A16]"></span>
                                         Menunggu Persetujuan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FFEDEA] px-2.5 py-1 text-[10px] font-semibold text-[#B42318]">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-[#FFEDEA] px-2.5 py-1 text-xs font-semibold text-[#B42318]">
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>
                                         Nonaktif
                                     </span>
@@ -120,7 +120,7 @@
                                             data-name="{{ $cashier->name }}"
                                             data-email="{{ $cashier->email }}"
                                             data-url="{{ route('admin.akun.approve', $cashier) }}"
-                                            style="display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px 12px; border-radius: 8px; background-color: #166534 !important; color: #ffffff !important; font-size: 10px; font-weight: 600; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; position: relative; z-index: 10; cursor: pointer;"
+                                            style="display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px 12px; border-radius: 8px; background-color: #166534 !important; color: #ffffff !important; font-size: 14px; font-weight: 600; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; position: relative; z-index: 10; cursor: pointer;"
                                         >
                                             ♙ Setujui
                                         </a>
@@ -131,7 +131,7 @@
                                             data-action="delete"
                                             data-name="{{ $cashier->name }}"
                                             data-url="{{ route('admin.akun.destroy', $cashier) }}"
-                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#B42318] hover:bg-[#FFEDEA]"
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#B42318] hover:bg-[#FFEDEA]"
                                         >
                                             <span>▤</span>
                                             Hapus
@@ -142,7 +142,7 @@
                                         {{-- UBAH --}}
                                         <a
                                             href="{{ route('admin.akun.form', ['id' => $cashier->id]) }}"
-                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]"
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]"
                                         >
                                             <span>✎</span>
                                             Ubah
@@ -155,7 +155,7 @@
                                             data-name="{{ $cashier->name }}"
                                             data-status="{{ $cashier->status }}"
                                             data-url="{{ route('admin.akun.toggle', $cashier) }}"
-                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] px-3 py-1.5 text-[10px] font-semibold hover:opacity-80 {{ $cashier->status === 'active' ? 'bg-[#FFF8DF] text-[#80621B]' : 'bg-[#DCFCE7] text-[#166534]' }}"
+                                            class="inline-flex items-center gap-1 rounded-[8px] border border-[#E3D8C9] px-3 py-1.5 text-[14px] font-semibold hover:opacity-80 {{ $cashier->status === 'active' ? 'bg-[#FFF8DF] text-[#80621B]' : 'bg-[#DCFCE7] text-[#166534]' }}"
                                         >
                                             @if ($cashier->status === 'active')
                                                 <span>♙</span>

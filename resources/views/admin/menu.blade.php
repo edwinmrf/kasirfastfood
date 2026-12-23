@@ -75,7 +75,7 @@
 <section class="ch-card overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full min-w-[760px] text-left">
-            <thead class="bg-[#FAF0DC] text-[11px] font-semibold uppercase text-[#665C55]">
+            <thead class="bg-[#FAF0DC] text-[13px] font-semibold uppercase text-[#665C55]">
                 <tr>
                     <th class="px-4 py-3">Menu</th>
                     <th class="w-[130px] px-3 py-3">Kategori</th>
@@ -85,7 +85,7 @@
                 </tr>
             </thead>
 
-            <tbody class="divide-y divide-[#E3D8C9] text-sm">
+            <tbody class="divide-y divide-[#E3D8C9] text-[14px]">
                 @forelse ($menus as $menu)
                     <tr class="hover:bg-[#FCF6EA]">
 
@@ -121,7 +121,7 @@
 
                         {{-- KETERSEDIAAN --}}
                         <td class="px-4 py-3">
-                            <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold {{ $menu->is_available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                            <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold {{ $menu->is_available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                                 <span>●</span>
                                 {{ $menu->is_available ? 'Tersedia' : 'Habis' }}
                             </span>
@@ -132,7 +132,7 @@
                             <div class="flex justify-end gap-2">
                                 <a
                                     href="{{ route('admin.menu.form', ['id' => $menu->id]) }}"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-[#D8CABC] px-3 py-2 text-xs font-semibold text-[#665C55] hover:bg-[#FAF0DC]"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-[#D8CABC] px-3 py-2 text-[14px] font-semibold text-[#665C55] hover:bg-[#FAF0DC]"
                                 >
                                     ✎ Ubah
                                 </a>
@@ -147,7 +147,7 @@
 
                                     <button
                                         type="submit"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-[14px] font-semibold text-red-700 hover:bg-red-50"
                                     >
                                         ▤ Hapus
                                     </button>

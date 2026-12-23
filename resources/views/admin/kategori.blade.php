@@ -5,8 +5,6 @@
 
 @section('content')
 
-<h1 class="font-display font-bold text-[28px] text-[#69110D]">Kelola Kategori</h1>
-
 <style>
     .kategori-page {
         width: 100%;
@@ -14,55 +12,55 @@
 
     .kategori-layout {
         display: grid;
-        grid-template-columns: minmax(250px, 0.95fr) minmax(0, 1.95fr);
-        gap: 16px;
+        grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.65fr);
+        gap: 20px;
         align-items: start;
     }
 
     .kategori-card {
         background: #FFFCF7;
         border: 1px solid #E3D8C9;
-        border-radius: 11px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
         overflow: hidden;
         min-width: 0;
     }
 
     .kategori-form {
-        padding: 17px 18px 16px;
+        padding: 20px;
     }
 
     .kategori-input {
         display: block;
         width: 100%;
-        height: 29px;
-        padding: 0 10px;
-        border: 1px solid #CFC2B2;
-        border-radius: 7px;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid #897B70;
+        border-radius: 10px;
         background: #fff;
-        font-size: 11px;
+        font-size: 13px;
         color: #26211F;
         outline: none;
     }
 
     .kategori-input:focus {
         border-color: #B80F1C;
-        box-shadow: 0 0 0 2px rgba(184,15,28,.10);
+        box-shadow: 0 0 0 3px rgba(184,15,28,.10);
     }
 
     .kategori-submit {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 8px;
         width: 100%;
-        height: 29px;
-        margin-top: 12px;
+        height: 42px;
+        margin-top: 14px;
         border: none;
-        border-radius: 7px;
+        border-radius: 10px;
         background: #B80F1C;
         color: white;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
         transition: background .2s;
@@ -81,21 +79,21 @@
     .kategori-table thead {
         background: #FAF0DC;
         color: #665C55;
-        font-size: 9px;
+        font-size: 13px;
         text-transform: uppercase;
-        letter-spacing: .2px;
+        letter-spacing: .3px;
     }
 
     .kategori-table th {
-        padding: 10px 13px;
+        padding: 12px 16px;
         font-weight: 600;
         white-space: nowrap;
     }
 
     .kategori-table td {
-        padding: 11px 13px;
+        padding: 13px 16px;
         border-bottom: 1px solid #E8DFD2;
-        font-size: 11px;
+        font-size: 14px;
     }
 
     .kategori-table tbody tr:last-child td {
@@ -118,14 +116,14 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
-        min-height: 26px;
-        padding: 4px 9px;
+        gap: 6px;
+        min-height: 32px;
+        padding: 6px 10px;
         border: 1px solid #E3D8C9;
-        border-radius: 7px;
+        border-radius: 8px;
         background: white;
         color: #51483F;
-        font-size: 10px;
+        font-size: 14px;
         font-weight: 600;
         cursor: pointer;
         transition: background .2s;
@@ -156,7 +154,7 @@
         background: #FFF0EE;
         color: #A52B25;
         box-shadow: 0 2px 5px rgba(0,0,0,.08);
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .kategori-alert button {
@@ -175,17 +173,17 @@
 
     @media (max-width: 520px) {
         .kategori-table {
-            min-width: 460px;
+            min-width: 560px;
         }
     }
 </style>
 
-<div class="kategori-page space-y-5">
+<div class="kategori-page space-y-6">
 
     {{-- JUDUL --}}
     <header>
         <h1 class="font-display font-bold text-[28px] sm:text-[32px] text-[#69110D]">
-            Kategori Menu
+            Kelola Kategori
         </h1>
     </header>
 
@@ -256,7 +254,7 @@
                         Tambah Kategori
                     </h2>
 
-                    <p class="mt-1 text-[11px] text-[#665C55]">
+                    <p class="mt-1 text-[12px] text-[#665C55]">
                         Tambahkan kategori baru ke katalog menu.
                     </p>
                 </div>
@@ -269,7 +267,7 @@
 
                     <label
                         for="category-name"
-                        class="block mb-1 text-[11px] font-semibold text-[#26211F]"
+                        class="block mb-2 text-[12px] font-semibold text-[#26211F]"
                     >
                         Nama Kategori
                     </label>
@@ -342,7 +340,7 @@
                                 </td>
 
                                 {{-- JUMLAH MENU --}}
-                                <td class="text-[#665C55]" data-menu-count="{{ $category->menus_count }}">
+                                <td class="text-[#665C55] whitespace-nowrap" data-menu-count="{{ $category->menus_count }}">
                                     {{ $category->menus_count }} menu
                                 </td>
 
@@ -365,21 +363,24 @@
 
                                         {{-- HAPUS --}}
                                         <form
+                                            id="delete-category-{{ $category->id }}"
                                             method="POST"
                                             action="{{ route('admin.kategori.destroy', $category) }}"
                                         >
                                             @csrf
                                             @method('DELETE')
-
-                                            <button
-                                                type="submit"
-                                                class="kategori-btn kategori-btn-delete"
-                                                data-action="delete"
-                                            >
-                                                <span>▤</span>
-                                                Hapus
-                                            </button>
                                         </form>
+
+                                        <button
+                                            type="button"
+                                            class="kategori-btn kategori-btn-delete"
+                                            data-action="delete"
+                                            data-category-name="{{ $category->name }}"
+                                            data-form-id="delete-category-{{ $category->id }}"
+                                        >
+                                            <span>▤</span>
+                                            Hapus
+                                        </button>
 
                                     </div>
                                 </td>
@@ -408,32 +409,95 @@
     </div>
 </div>
 
-{{-- SCRIPT UBAH KATEGORI --}}
+@push('modals')
+<x-modal id="edit-kategori-modal" maxWidth="max-w-[430px]">
+    <div class="space-y-5">
+        <div>
+            <h3 class="font-display text-[21px] font-bold text-[#69110D]">Ubah Nama Kategori</h3>
+            <p class="mt-1 text-[13px] text-[#665C55]">Masukkan nama baru untuk kategori ini.</p>
+        </div>
+        <label for="edit-kategori-name" class="block text-[12px] font-semibold text-[#26211F]">Nama Kategori</label>
+        <input
+            id="edit-kategori-name"
+            type="text"
+            maxlength="100"
+            class="kategori-input"
+        >
+        <div class="flex justify-end gap-3">
+            <button type="button" data-modal-close="edit-kategori-modal" class="ch-btn-secondary h-[44px] px-5 text-[13px]">Batal</button>
+            <button id="confirm-edit-kategori-btn" type="button" class="ch-btn-primary h-[44px] px-5 text-[13px]">Simpan</button>
+        </div>
+    </div>
+</x-modal>
+
+<x-modal id="delete-kategori-modal" maxWidth="max-w-[430px]">
+    <div class="space-y-5">
+        <div>
+            <h3 class="font-display text-[21px] font-bold text-[#69110D]">Hapus Kategori?</h3>
+            <p id="delete-kategori-text" class="mt-2 text-[13px] leading-relaxed text-[#665C55]"></p>
+        </div>
+        <div class="flex justify-end gap-3">
+            <button type="button" data-modal-close="delete-kategori-modal" class="ch-btn-secondary h-[44px] px-5 text-[13px]">Batal</button>
+            <button id="confirm-delete-kategori-btn" type="button" class="h-[44px] rounded-[12px] bg-[#B42318] px-5 text-[13px] font-semibold text-white hover:bg-[#950A16]">Ya, Hapus</button>
+        </div>
+    </div>
+</x-modal>
+@endpush
+
+@push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const store = window.CraveStore;
+    let editFormId = null;
+    let deleteFormId = null;
+
+    function openModal(id) {
+        if (store && typeof store.openModal === 'function') {
+            store.openModal(id);
+        }
+    }
+
     document.querySelectorAll('[data-edit-category]').forEach(button => {
-        button.addEventListener('click', function () {
-            const categoryName = this.dataset.categoryName;
-            const formId = this.dataset.formId;
-
-            const newName = prompt(
-                'Masukkan nama kategori baru:',
-                categoryName
-            );
-
-            if (newName === null) {
-                return;
-            }
-
-            if (newName.trim() === '') {
-                alert('Nama kategori tidak boleh kosong.');
-                return;
-            }
-
-            const form = document.getElementById(formId);
-            form.querySelector('input[name="name"]').value = newName.trim();
-            form.submit();
+        button.addEventListener('click', () => {
+            editFormId = button.dataset.formId;
+            const input = document.getElementById('edit-kategori-name');
+            input.value = button.dataset.categoryName || '';
+            openModal('edit-kategori-modal');
+            window.setTimeout(() => input.focus(), 50);
         });
     });
+
+    document.getElementById('confirm-edit-kategori-btn').addEventListener('click', () => {
+        const input = document.getElementById('edit-kategori-name');
+        const newName = input.value.trim();
+
+        if (!newName) {
+            input.focus();
+            return;
+        }
+
+        const form = document.getElementById(editFormId);
+        form.querySelector('input[name="name"]').value = newName;
+        form.submit();
+    });
+
+    document.querySelectorAll('[data-action="delete"]').forEach(button => {
+        button.addEventListener('click', () => {
+            deleteFormId = button.dataset.formId;
+            document.getElementById('delete-kategori-text').textContent =
+                `Apakah Anda yakin ingin menghapus kategori "${button.dataset.categoryName}"?`;
+            openModal('delete-kategori-modal');
+        });
+    });
+
+    document.getElementById('confirm-delete-kategori-btn').addEventListener('click', () => {
+        const form = document.getElementById(deleteFormId);
+        if (form) {
+            form.submit();
+        }
+    });
+});
 </script>
+@endpush
 
 @endsection

@@ -199,13 +199,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             >
                                 Detail
                             </a>
-
-                            <a
-                                href="/struk/${encodeURIComponent(tx.code)}"
-                                class="rounded-lg border border-[#D8CABC] px-3 py-2 font-semibold text-[#69110D] hover:bg-[#FAF0DC]"
-                            >
-                                Struk
-                            </a>
                         </div>
                     </td>
                 </tr>
